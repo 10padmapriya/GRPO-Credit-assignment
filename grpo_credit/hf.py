@@ -32,13 +32,19 @@ class HFSampler:
         msgs = [{"role": "user", "content": text}]
         return self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
 
-    def sample(self, prompts: list[str], n: int, temperature: float, max_new_tokens: int, seed: int) -> list[list[str]]:
+    def sample(self, prompts: list[str], n: int, temperature: float, max_new_tokens: int, seed: int,
+               top_p: float | None = None, top_k: int | None = None,
+               repetition_penalty: float | None = None) -> list[list[str]]:
         self.torch.manual_seed(seed)
         enc = self.tok([self.chat_prompt(p) for p in prompts], return_tensors="pt", padding=True).to(self.device)
-        # top_p / top_k / repetition_penalty come from the model's generation_config
+        # unless overridden, top_p / top_k / repetition_penalty come from the model's generation_config
         # (Qwen2.5-Instruct: 0.8 / 20 / 1.05); match these to the GRPO trainer's settings.
         kw = {"do_sample": True, "temperature": temperature} if temperature > 0 else {
             "do_sample": False, "temperature": None, "top_p": None, "top_k": None}
+        if temperature > 0:
+            kw.update({k: v for k, v in {"top_p": top_p, "top_k": top_k}.items() if v is not None})
+        if repetition_penalty is not None:
+            kw["repetition_penalty"] = repetition_penalty
         with self.torch.no_grad():
             out = self.model.generate(
                 **enc,

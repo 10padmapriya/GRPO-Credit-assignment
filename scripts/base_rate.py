@@ -45,6 +45,9 @@ def main(argv=None):
     ap.add_argument("--temperature", type=float, default=0.7, help="0 = greedy (then --samples should be 1)")
     ap.add_argument("--max-new-tokens", type=int, default=384)
     ap.add_argument("--batch-size", type=int, default=8, help="problems per generate() call")
+    ap.add_argument("--top-p", type=float, default=None, help="default: the model's own setting; 1.0 = no limit")
+    ap.add_argument("--top-k", type=int, default=None, help="default: the model's own setting; 0 = no limit")
+    ap.add_argument("--repetition-penalty", type=float, default=None, help="1.0 = off")
     ap.add_argument("--no-step-count", action="store_true", help="old prompt, without the stop sentence")
     ap.add_argument("--device", default="auto")
     ap.add_argument("--dtype", default="auto", choices=["auto", "bf16", "fp16", "fp32"])
@@ -69,7 +72,8 @@ def main(argv=None):
                 for i in range(0, len(probs), a.batch_size):
                     chunk = probs[i:i + a.batch_size]
                     outs = sampler.sample([p.prompt(step_count=not a.no_step_count) for p in chunk], a.samples, a.temperature,
-                                          a.max_new_tokens, seed=a.seed + i)
+                                          a.max_new_tokens, seed=a.seed + i, top_p=a.top_p,
+                                          top_k=a.top_k, repetition_penalty=a.repetition_penalty)
                     for p, comps in zip(chunk, outs):
                         g = [verify(p, c) for c in comps]
                         groups.append(g)
