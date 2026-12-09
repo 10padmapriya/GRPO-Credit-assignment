@@ -6,3 +6,7 @@ results/**/samples.jsonl
 checkpoints/
 runs/*/model/
 runs/*/samples.jsonl
+
+.DS_Store
+*.zip
+GRPO-Credit-assignment/
