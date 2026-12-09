@@ -1,110 +1,159 @@
-# GRPO credit assignment: task generator and step verifiers
+# Improving credit assignment in long-horizon GRPO reasoning
 
-Phase 1 ("Build") of the DS-GA 1011 project plan. This is plain Python with no model or LLM judge.
+DS-GA 1011 (NYU, Fall 2026) final project. Nikitha Rajendran, Padmapriya Venkatesh, Kalyaan Rao.
 
-```
-grpo_credit/
-  tasks.py     problem generator (chains of add / sub / mul, optional one hard "mod" step)
-  verifier.py  parser, absolute + conditional step checks, four step labels
-  rewards.py   reward variants R0-R4, outcome/step mixing, TRL reward function
-  inject.py    error injection and recovery scoring (E4, E5)
-scripts/build_dataset.py   writes train / test / held-out JSONL splits
-tests/                     unit tests (pytest)
-```
+GRPO normally gives every token of an answer the same reward: whether the final answer was right.
+On long step-by-step problems, that rewards bad steps inside lucky answers and punishes good steps
+inside unlucky ones. We check every step and give each step's tokens their own credit, then ask:
 
-## Quick start
+- **H1** Does step-level credit learn faster or better than final-answer-only GRPO?
+- **H2** Does it help most on the hard step?
+- **H3** Does it change what the model does after a mistake: carry it on, or get back on track?
 
-```bash
-python -m pytest -q
-python scripts/build_dataset.py --n-steps 8 --hard-op mod --hard-pos early --heldout-steps 6
-```
+Everything runs on one 16 GB Mac (Apple MPS) with Qwen2.5-0.5B-Instruct.
 
-## Generator knobs (`TaskConfig`)
+## Task
 
-| Knob | Values | Experiment |
-|---|---|---|
-| `n_steps` | 4, 8 (6 held out) | E3 length |
-| `hard_op` | `None` or `"mod"` (exactly one hard step) | E1 |
-| `hard_pos` | `"early"` (step 2), `"late"` (last step) or an index | E1 |
-| `max_operand` | operand size; tune it so the base model solves about 10% or 50% | E2 |
+Synthetic arithmetic chains where the true value after every step is known. Main setting: 8 steps,
+operands up to 20, one hard `mod` step early (step 2). Example prompt and correct answer:
 
-The prompt always lists the start value and every operation, so any state can be recomputed (needed for recovery).
-Each `mod` step is non-trivial: the value before it is at least twice the modulus.
-Train and test splits never share a problem (`exclude=`).
+    Start with 6.
+    Step 1: multiply by 3.
+    Step 2: take the remainder when divided by 5.
+    ...
+    Step 8: subtract 14.
+    ... This problem has 8 steps. After Step 8, write the Answer line.
 
-## Step labels
-
-| Absolute (= true state) | Conditional (= op applied to the model's own previous value) | Label |
-|---|---|---|
-| pass | pass | correct |
-| fail | fail | new_error (also missing or unparseable steps) |
-| fail | pass | propagated |
-| pass | fail | recovery |
-
-A wrong step followed by a valid operation can land back on the true path, for example through `mod`. That step is labelled `correct` and flagged `rejoined`.
-`VerifyResult.right_answer_wrong_step` flags correct answers reached through a wrong step.
-
-## Parsing
-
-The parser reads `Step k: ...` lines and the last `Answer: ...` line.
-In lenient mode (the default) it takes the last integer on the line, so `Step 2: 21 + 12 = 33` reads as 33. Strict mode (`strict=True`) requires either a bare number or the working form `<a> <op> <b> = <result>`.
-If a step index appears twice, the first line wins. `Parsed.spans` gives each step's character span, which per-token advantages need.
+    Step 1: 6 * 3 = 18
+    Step 2: 18 mod 5 = 3
+    ...
+    Step 8: 27 - 14 = 13
+    Answer: 13
 
 ## Rewards
 
-`RewardConfig(variant="R2", outcome_weight=0.5)`. All variants except R0 use:
+Each step is checked two ways:
 
-    total = w * outcome + (1 - w) * mean(step scores)
+| Absolute (= true value) | Conditional (= op applied to the model's own previous value) | Label |
+|---|---|---|
+| pass | pass | correct |
+| fail | fail | new_error |
+| fail | pass | propagated (carried the earlier mistake on correctly) |
+| pass | fail | recovery |
 
-`make_trl_reward_fn(cfg)` plugs into `trl.GRPOTrainer` as a sequence-level reward. It reads the dataset's `problem_json` column.
-Per-step (per-token) advantages need a custom trainer step: use `reward(...).steps` with `Parsed.spans`. That is phase 2.
+| Variant | Credit | Run here |
+|---|---|---|
+| R0 | final answer only (plain GRPO) | yes |
+| R1 | steps before the first wrong one | no |
+| R2 | each step that has the true value (absolute) | yes |
+| R3 | each step that follows from the model's own previous value (conditional) | yes |
+| R4 | R2 plus a bonus for recovery steps | no |
 
-## Base success rate (`scripts/base_rate.py`)
+For R2-R4, a token in step k gets `w * a_outcome + (1 - w) * a_step_k` with `w = 0.5`. Both
+advantages are normalised within the group of answers to the same problem. Tokens outside any step
+line get `w * a_outcome`. Answers that never write an Answer line get zero for every step.
 
-This script samples G solutions per problem from the untrained model and verifies each one. It reports:
+## Results (100 GRPO updates per reward, 1 seed each)
 
-- answer accuracy and pass@G
-- step accuracy at each position, and on hard steps vs easy steps
-- the share of each step label
-- **format-ok**: the share of samples with every step line and an Answer line
-- **acc|format**: answer accuracy among well-formatted samples
-- the **informative-group rate** for each reward variant: the share of GRPO groups whose rewards are not all equal. A group with equal rewards gives zero gradient.
+Test set: 200 held-out problems, greedy decoding, never seen in warm-up or training.
+Figures are in `figures/` (made by `scripts/make_figures.py`).
 
-It then suggests the operand size closest to 10% and to 50% base accuracy.
+| | before GRPO | R0 | R2 | R3 |
+|---|---|---|---|---|
+| Final-answer accuracy | 51.5% | 63.0% | **68.0%** | 66.0% |
+| Hard step (mod) correct | 69.0% | 75.5% | 75.0% | 74.0% |
+| Easy steps correct | 66.6% | 74.4% | 75.9% | 74.7% |
+| Steps with a new mistake | 11.6% | 8.7% | 7.6% | **5.7%** |
+| Steps carrying a mistake on | 21.4% | 16.7% | 16.7% | 19.7% |
 
-```bash
-python scripts/base_rate.py --n-steps 4 8 --operands 5 10 20 50 --n-problems 48 --samples 4
+**Recovery test** (`scripts/recovery_test.py`): a wrong value is planted at step 1, 4 or 7, and
+the model continues from there.
+
+| Carried the planted mistake to the end | before GRPO | R0 | R2 | R3 |
+|---|---|---|---|---|
+| planted at step 1 | 32% | 40.5% | 42.5% | **50%** |
+| planted at step 4 | 69% | 76% | 78% | **85.5%** |
+| planted at step 7 | 94.5% | 96% | 95.5% | 96.5% |
+
+No model genuinely corrects a planted mistake: 0% at step 7, at most 2.5% at step 4, and the few
+"corrections" are mostly miscopied operations. About 12% of step-1 cases land back on the true
+value by chance, because the `mod` at step 2 can map the wrong and true values to the same number.
+
+**What it means**
+
+- **H1:** all three rewards improve accuracy by 11-16 points. R2 and R3 end 3-5 points above R0,
+  but one standard error is about 3.4 points and there is one seed per reward, so this is a trend,
+  not a significant result.
+- **H2:** not supported at this scale. The hard step improves by about the same amount under every reward.
+- **H3:** training makes the model more consistent, not more self-correcting. R3, which pays for
+  correct arithmetic on a wrong value, carries mistakes on the most. Recovery would need to be
+  trained directly (the E5 experiment, not run).
+
+## Code
+
+```
+grpo_credit/
+  tasks.py      problem generator and prompt
+  verifier.py   parser, absolute + conditional step checks, step labels
+  rewards.py    reward variants R0-R4
+  credit.py     group-normalised advantages and per-token credit
+  inject.py     planting a wrong step and scoring the continuation
+  stats.py      summaries (accuracy by step, label shares, useful-group rate)
+  warmup.py     warm-up problem sets
+  hf.py         Hugging Face sampling helper
+scripts/
+  build_dataset.py   train / test / held-out JSONL splits
+  base_rate.py       sample a model; measure accuracy, finish rate, useful groups
+  sft_warmup.py      format warm-up (supervised, on the model's own correct answers)
+  train_grpo.py      GRPO training loop with per-token credit
+  recovery_test.py   E4 recovery test
+  make_figures.py    report figures
+tests/               unit tests (pytest)
+results/             summaries of the sampling, warm-up and recovery experiments
+runs/                config.json and log.jsonl for each training run
+figures/             report figures (PNG and PDF)
 ```
 
-Sampling uses the model's own generation config (Qwen2.5-Instruct: top-p 0.8, top-k 20) at temperature 0.7. Set the GRPO trainer to the same values.
-Prompts include a three-step worked example (`Problem.prompt(example=True)`) and ask for one line per step in the form `Step k: <previous result> <operation> <number> = <result>`, e.g. `Step 2: 8 * 3 = 24`.
-Showing the working matters: with a bare `Step k: <number>` format the model has no scratch space, and a warm-up on that format cut 4-step accuracy from about 25% to 2%.
+Model weights (`checkpoints/`, `runs/*/model/`) and per-sample files are not committed.
 
-## Format warm-up (`scripts/sft_warmup.py`)
-
-A short supervised fine-tune so the model writes the worked step format reliably before GRPO. Every reward variant starts from this checkpoint.
+## Reproduce
 
 ```bash
+pip install -e ".[dev,train]" matplotlib
+python -m pytest -q
+
+# 1. format warm-up
 python scripts/sft_warmup.py --source self --epochs 3 --out checkpoints/warmup-self
-python scripts/base_rate.py --model checkpoints/warmup-self --n-steps 2 3 4 8 --operands 10 20
+
+# 2. GRPO, one run per reward (about 80 min each on a 16 GB Mac)
+python scripts/train_grpo.py --reward R0 --lr 3e-6 --updates 100 --eval-every 20 --eval-n 200 --out runs/main_r0
+python scripts/train_grpo.py --reward R2 --lr 3e-6 --updates 100 --eval-every 20 --eval-n 200 --out runs/main_r2
+python scripts/train_grpo.py --reward R3 --lr 3e-6 --updates 100 --eval-every 20 --eval-n 200 --out runs/main_r3
+
+# 3. recovery test (about 15 min) and figures
+python scripts/recovery_test.py --models base=checkpoints/warmup-self \
+  R0=runs/main_r0/model R2=runs/main_r2/model R3=runs/main_r3/model --out results/recovery
+python scripts/make_figures.py
 ```
 
-- `--source self` (the default) samples the base model and reads its free-form answers with the lenient `parse_blocks`, which takes the result under each step heading. It rewrites them in the worked format (`tasks.render_worked`).
-- `--keep correct` (the default) keeps only fully correct solutions, i.e. rejection-sampling SFT on the model's own outputs. With `--keep all`, wrong values become visibly false equations (`6 + 19 = 8`), which would teach that wrong arithmetic is acceptable.
-- `--source reference` trains on the generator's correct solutions instead.
-- The warm-up problems mix 2, 3, 4 and 8 steps, never the held-out 6.
-- Only the top 8 of 24 layers are trained by default (`--train-top-layers`); a full fp32 fine-tune swaps on a 16 GB Mac.
-- Training is a full fine-tune with loss on completion tokens only. Embeddings are frozen and gradient checkpointing is non-reentrant. A check stops the run if the transformer layers get no gradient.
+## Training details
 
-## Results so far (Qwen2.5-0.5B-Instruct, 48 problems x 4 samples, temperature 0.7)
+- Custom loop, not TRL: step credit needs a different advantage on each step's tokens.
+- Each update: 8 problems x 8 sampled answers, at temperature 1.0 with no top-k, top-p or
+  repetition penalty, so the policy is the model's own distribution. This roughly doubled the share
+  of groups with a learning signal compared with the model's default sampling settings
+  (`results/sampling_*`).
+- Loss `-sum(credit * log p(token)) / tokens`, one AdamW step per batch. Training is on-policy, so
+  the GRPO ratio is 1 and clipping does nothing. No KL penalty and no reference model, to fit in memory.
+- fp32, top 8 of 24 layers trained (119M parameters), embeddings frozen, gradient checkpointing,
+  gradient clipping at 1.0, learning rate 3e-6.
+- Warm-up: a short supervised fine-tune on the base model's own correct answers, rewritten as
+  `Step k: a op b = result` lines. Telling the model the number of steps raised the share of
+  finished answers to 94-100% (`results/stopfix_*`).
 
-`results/*/summary.csv` (per-sample files are not committed). `base_rate_*` used the old bare-number prompt; everything else uses the worked format.
+## Parsing
 
-| setting | base, worked prompt | warmed | warmed informative R0 / R2 |
-|---|---|---|---|
-| 2-3 steps | 0.28-0.56 | 0.97-1.00 | 0.00-0.02 / 0.00-0.02 |
-| 4 steps | 0.52-0.60 | 0.93-1.00 | 0.00-0.04 / 0.00-0.04 |
-| 8 steps | 0.45-0.55 | 0.64-0.80 | 0.19-0.21 / 0.19-0.25 |
-| 8 steps, early mod | 0.20-0.24 | 0.52-0.62 | 0.15-0.19 / 0.19-0.23 |
-
-Takeaways: the worked format, not the warm-up, is what makes the model accurate; settings up to 8 steps are too easy for the warmed model (few informative groups), so E2 needs longer chains or larger operands (sweep in progress).
+The parser reads `Step k: ...` lines and the last `Answer: ...` line. By default it takes the last
+integer on a step line, so `Step 2: 21 + 12 = 33` reads as 33. If a step number appears twice, the
+first line wins. Step lines numbered above the problem's step count are counted as extra steps.
+`Parsed.spans` gives each step's character span, which the per-token credit uses.
