@@ -1,0 +1,23 @@
+{
+ "reward": "R0",
+ "outcome_weight": 0.5,
+ "model": "checkpoints/warmup-self",
+ "n_steps": 8,
+ "hard_op": "mod",
+ "hard_pos": "early",
+ "max_operand": 20,
+ "problems": 8,
+ "group": 8,
+ "updates": 100,
+ "lr": 3e-06,
+ "train_top_layers": 8,
+ "micro_batch": 4,
+ "max_new_tokens": 320,
+ "eval_every": 20,
+ "eval_n": 200,
+ "eval_batch": 32,
+ "seed": 0,
+ "device": "mps",
+ "out": "runs/main_r0",
+ "task": "n8-mod@early-op20"
+}
