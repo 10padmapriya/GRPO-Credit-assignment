@@ -1,0 +1,130 @@
+{
+ "base": {
+  "early": {
+   "n": 200,
+   "recovered": 0.18,
+   "fixed": 0.08,
+   "lucky": 0.1,
+   "carried": 0.32,
+   "other": 0.5,
+   "answer_correct": 0.155,
+   "finished": 1.0
+  },
+  "middle": {
+   "n": 200,
+   "recovered": 0.01,
+   "fixed": 0.01,
+   "lucky": 0.0,
+   "carried": 0.69,
+   "other": 0.3,
+   "answer_correct": 0.005,
+   "finished": 1.0
+  },
+  "late": {
+   "n": 200,
+   "recovered": 0.0,
+   "fixed": 0.0,
+   "lucky": 0.0,
+   "carried": 0.945,
+   "other": 0.055,
+   "answer_correct": 0.0,
+   "finished": 1.0
+  }
+ },
+ "R0": {
+  "early": {
+   "n": 200,
+   "recovered": 0.165,
+   "fixed": 0.045,
+   "lucky": 0.12,
+   "carried": 0.405,
+   "other": 0.43,
+   "answer_correct": 0.15,
+   "finished": 0.995
+  },
+  "middle": {
+   "n": 200,
+   "recovered": 0.005,
+   "fixed": 0.005,
+   "lucky": 0.0,
+   "carried": 0.76,
+   "other": 0.235,
+   "answer_correct": 0.005,
+   "finished": 0.995
+  },
+  "late": {
+   "n": 200,
+   "recovered": 0.0,
+   "fixed": 0.0,
+   "lucky": 0.0,
+   "carried": 0.96,
+   "other": 0.04,
+   "answer_correct": 0.0,
+   "finished": 1.0
+  }
+ },
+ "R2": {
+  "early": {
+   "n": 200,
+   "recovered": 0.175,
+   "fixed": 0.055,
+   "lucky": 0.12,
+   "carried": 0.425,
+   "other": 0.4,
+   "answer_correct": 0.15,
+   "finished": 1.0
+  },
+  "middle": {
+   "n": 200,
+   "recovered": 0.025,
+   "fixed": 0.025,
+   "lucky": 0.0,
+   "carried": 0.78,
+   "other": 0.195,
+   "answer_correct": 0.025,
+   "finished": 0.995
+  },
+  "late": {
+   "n": 200,
+   "recovered": 0.0,
+   "fixed": 0.0,
+   "lucky": 0.0,
+   "carried": 0.955,
+   "other": 0.045,
+   "answer_correct": 0.0,
+   "finished": 1.0
+  }
+ },
+ "R3": {
+  "early": {
+   "n": 200,
+   "recovered": 0.18,
+   "fixed": 0.06,
+   "lucky": 0.12,
+   "carried": 0.5,
+   "other": 0.32,
+   "answer_correct": 0.15,
+   "finished": 1.0
+  },
+  "middle": {
+   "n": 200,
+   "recovered": 0.0,
+   "fixed": 0.0,
+   "lucky": 0.0,
+   "carried": 0.855,
+   "other": 0.145,
+   "answer_correct": 0.0,
+   "finished": 1.0
+  },
+  "late": {
+   "n": 200,
+   "recovered": 0.0,
+   "fixed": 0.0,
+   "lucky": 0.0,
+   "carried": 0.965,
+   "other": 0.035,
+   "answer_correct": 0.0,
+   "finished": 1.0
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "models": [
+  "base=checkpoints/warmup-self",
+  "R0=runs/main_r0/model",
+  "R2=runs/main_r2/model",
+  "R3=runs/main_r3/model"
+ ],
+ "n_steps": 8,
+ "hard_op": "mod",
+ "hard_pos": "early",
+ "max_operand": 20,
+ "n": 200,
+ "points": [
+  "early",
+  "middle",
+  "late"
+ ],
+ "batch": 32,
+ "max_new_tokens": 320,
+ "seed": 0,
+ "device": "auto",
+ "out": "results/recovery",
+ "task": "n8-mod@early-op20"
+}
