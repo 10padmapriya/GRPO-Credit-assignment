@@ -13,9 +13,12 @@ Clone the shared repo, then add the warm-up checkpoint. A git clone does **not**
 include the warm-up weights.
 
 ```bash
-git clone https://github.com/Nikitha-Rajendran/NLP_Final.git
-cd NLP_Final
+git clone https://github.com/10padmapriya/GRPO-Credit-assignment.git
+cd GRPO-Credit-assignment
 ```
+
+Work in this cloned `GRPO-Credit-assignment` directory. Later training code and
+confirmatory files are on that original repo.
 
 You need the code plus the shared starting weights:
 
@@ -28,23 +31,25 @@ You need the code plus the shared starting weights:
 | this file | exact commands and return checklist |
 
 The warm-up weights are about 1 GB and are **not** stored in git. After cloning
-`NLP_Final`, you must also receive and extract `warmup-handover.tar.gz` into the
-`NLP_Final` repo root before training:
+`GRPO-Credit-assignment`, you must also receive and extract
+`warmup-handover.tar.gz` into the cloned repo root before training:
 
 ```bash
 tar -xzf warmup-handover.tar.gz
 ```
 
 If you do not have the tarball, copy `checkpoints/warmup-self-colab-800/` and
-`data/warmup/self.jsonl` into the `NLP_Final` repo root instead. Do not start
-training until `checkpoints/warmup-self-colab-800/model.safetensors` is present
-in that repo root.
+`data/warmup/self.jsonl` into the `GRPO-Credit-assignment` repo root instead.
+Do not start training until
+`checkpoints/warmup-self-colab-800/model.safetensors` is present in that repo
+root.
 
-Do **not** use these older folders as the starting model:
+Start every assigned run from `checkpoints/warmup-self-colab-800`. Do **not**
+start from these:
 
 - `checkpoints/warmup-self/`
 - `checkpoints/warmup-self-v2/`
-- `runs/confirmatory/r0_seed0/model/`
+- the finished R0 model: `runs/confirmatory/r0_seed0/model/`
 - any `runs/main_*`, `runs/pilot_*`, or `runs/smoke_*` checkpoint
 
 ### Checkpoint integrity check
@@ -327,9 +332,17 @@ Also send, if you ran them:
 Send each run as soon as it finishes. Do not keep the only copy on a temporary
 GPU machine.
 
+GitHub will reject the ~1.2 GB trained model files. If you have write access,
+push logs, configs, and predictions from each finished run, and send the
+`model/` folders separately. Pushing requires write access on
+`10padmapriya/GRPO-Credit-assignment`. Send files by another path if you do not
+have that access.
+
 ## 9. Do not do these things
 
 - Do not start any run from `runs/confirmatory/r0_seed0/model`.
+- Do not start from `checkpoints/warmup-self`, `checkpoints/warmup-self-v2`,
+  any `runs/main_*` checkpoint, or the R0 model.
 - Do not rerun warm-up unless the given checkpoint hash fails.
 - Do not train R2. That is the other person’s half.
 - Do not change seeds, split sizes, or hyperparameters to make a run faster.
@@ -339,8 +352,8 @@ GPU machine.
 ## 10. Quick start
 
 ```bash
-git clone https://github.com/Nikitha-Rajendran/NLP_Final.git
-cd NLP_Final
+git clone https://github.com/10padmapriya/GRPO-Credit-assignment.git
+cd GRPO-Credit-assignment
 tar -xzf warmup-handover.tar.gz
 python3 -m venv .venv
 source .venv/bin/activate
@@ -350,7 +363,8 @@ python -m pytest -q
 bash scripts/teammate_train.sh
 ```
 
-The clone step does not include the warm-up weights. Put `warmup-handover.tar.gz`
-next to or inside `NLP_Final` before extracting, or copy
-`checkpoints/warmup-self-colab-800/` and `data/warmup/self.jsonl` into the
-`NLP_Final` repo root before training.
+The clone step does not include the warm-up weights. Put
+`warmup-handover.tar.gz` next to or inside `GRPO-Credit-assignment` before
+extracting, or copy `checkpoints/warmup-self-colab-800/` and
+`data/warmup/self.jsonl` into the `GRPO-Credit-assignment` repo root before
+training. Start from `checkpoints/warmup-self-colab-800` only.
