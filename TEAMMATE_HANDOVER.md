@@ -9,12 +9,12 @@ are independent. Every training run starts from the same warm-up checkpoint.
 
 ## 1. What you should receive
 
-Clone the shared repo, then add the warm-up checkpoint if it is not already
-inside the clone:
+Clone the shared repo, then add the warm-up checkpoint. A git clone does **not**
+include the warm-up weights.
 
 ```bash
-git clone https://github.com/10padmapriya/GRPO-Credit-assignment.git
-cd GRPO-Credit-assignment
+git clone https://github.com/Nikitha-Rajendran/NLP_Final.git
+cd NLP_Final
 ```
 
 You need the code plus the shared starting weights:
@@ -27,9 +27,18 @@ You need the code plus the shared starting weights:
 | `runs/confirmatory/r0_seed0/config.json` | reference copy of the finished R0 seed-0 settings |
 | this file | exact commands and return checklist |
 
-The warm-up weights are about 1 GB and are **not** stored in git. If
-`checkpoints/warmup-self-colab-800/model.safetensors` is missing after clone,
-copy that folder from the separate checkpoint share before training.
+The warm-up weights are about 1 GB and are **not** stored in git. After cloning
+`NLP_Final`, you must also receive and extract `warmup-handover.tar.gz` into the
+`NLP_Final` repo root before training:
+
+```bash
+tar -xzf warmup-handover.tar.gz
+```
+
+If you do not have the tarball, copy `checkpoints/warmup-self-colab-800/` and
+`data/warmup/self.jsonl` into the `NLP_Final` repo root instead. Do not start
+training until `checkpoints/warmup-self-colab-800/model.safetensors` is present
+in that repo root.
 
 Do **not** use these older folders as the starting model:
 
@@ -330,7 +339,9 @@ GPU machine.
 ## 10. Quick start
 
 ```bash
-cd GRPO-Credit-assignment
+git clone https://github.com/Nikitha-Rajendran/NLP_Final.git
+cd NLP_Final
+tar -xzf warmup-handover.tar.gz
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-repro.txt
@@ -338,3 +349,8 @@ pip install -e .
 python -m pytest -q
 bash scripts/teammate_train.sh
 ```
+
+The clone step does not include the warm-up weights. Put `warmup-handover.tar.gz`
+next to or inside `NLP_Final` before extracting, or copy
+`checkpoints/warmup-self-colab-800/` and `data/warmup/self.jsonl` into the
+`NLP_Final` repo root before training.
