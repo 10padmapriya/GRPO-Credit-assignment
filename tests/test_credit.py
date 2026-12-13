@@ -60,6 +60,20 @@ def test_r3_pays_carried_error():
     assert cr[0].per_step[0] > cr[1].per_step[0]
 
 
+def test_scalar_ablation_broadcasts_total_reward():
+    results = group(GOOD, SLIP2, SLIP1, NOEND)
+    cr = group_credit(results, RewardConfig("R2"), assignment="scalar")
+    expected = group_normalise([c.total_reward for c in cr])
+    for c, advantage in zip(cr, expected):
+        assert c.outside == pytest.approx(advantage)
+        assert c.per_step == pytest.approx([advantage] * P.n_steps)
+
+
+def test_unknown_assignment_rejected():
+    with pytest.raises(ValueError):
+        group_credit(group(GOOD, SLIP2), RewardConfig("R2"), assignment="unknown")
+
+
 def test_all_tie_gives_zero():
     for v in ["R0", "R2", "R3"]:
         cr = group_credit(group(GOOD, GOOD, GOOD), RewardConfig(v))

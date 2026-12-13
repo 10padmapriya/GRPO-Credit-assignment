@@ -89,6 +89,29 @@ def test_lenient_takes_last_integer_on_line():
     assert parsed.steps == [7, 14] and parsed.answer == 14
 
 
+def test_full_equation_must_match_lhs_operator_operand_and_result(p):
+    good = verify(p, "Step 1: 3 + 4 = 7\nStep 2: 7 * 2 = 14\nAnswer: 14")
+    assert good.equation_correct == [True, True]
+    assert good.equation_arithmetic == [True, True]
+    assert good.equation_operation == [True, True]
+    assert good.equation_chain == [True, True]
+
+    # The final values alone are right, but the written working is not.
+    bad = verify(p, "Step 1: 99 + 4 = 7\nStep 2: 7 + 2 = 14\nAnswer: 14")
+    assert bad.absolute == [True, True]
+    assert bad.equation_correct == [False, False]
+    assert bad.equation_arithmetic == [False, False]
+    assert bad.equation_operation == [True, False]
+    assert bad.equation_chain == [False, True]
+
+
+def test_bare_values_are_not_full_equations(p):
+    result = verify(p, "Step 1: 7\nStep 2: 14\nAnswer: 14")
+    assert result.all_steps_correct
+    assert result.equation_parsed == [False, False]
+    assert result.equation_correct == [False, False]
+
+
 def test_strict_rejects_trailing_prose():
     parsed = parse_completion("Step 1: 3 + 4 = 7, done\nStep 2: 14\nAnswer: 14", 2, strict=True)
     assert parsed.steps == [None, 14]

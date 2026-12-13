@@ -1,0 +1,9 @@
+# Direct dependencies for the confirmatory experiment environment.
+# Every run also writes the complete installed versions to manifest.json.
+accelerate==1.10.1
+datasets==4.2.0
+matplotlib==3.10.7
+pytest==8.4.2
+torch==2.8.0
+transformers==4.57.3
+trl==0.24.0

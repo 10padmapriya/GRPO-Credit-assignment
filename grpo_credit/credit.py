@@ -39,8 +39,27 @@ class Credit:
     total_reward: float     # the scalar reward, for logging
 
 
-def group_credit(results: list[VerifyResult], cfg: RewardConfig) -> list[Credit]:
+def group_credit(
+    results: list[VerifyResult],
+    cfg: RewardConfig,
+    assignment: str = "local",
+) -> list[Credit]:
+    """Build group-relative credit.
+
+    ``local`` normalises every step position separately and assigns that advantage
+    only to tokens on the corresponding line. ``scalar`` normalises the configured
+    total reward once and broadcasts it to every completion token. The latter is
+    the required control for separating reward information from credit locality.
+    """
+    if assignment not in {"local", "scalar"}:
+        raise ValueError(f"unknown credit assignment {assignment!r}")
     rewards = [reward(r, cfg) for r in results]
+    if assignment == "scalar":
+        advantages = group_normalise([rb.total for rb in rewards])
+        return [
+            Credit(a, [a] * r.n_steps, rb.total)
+            for a, r, rb in zip(advantages, results, rewards)
+        ]
     a_out = group_normalise([rb.outcome for rb in rewards])
     if cfg.variant == "R0":
         return [Credit(a, [a] * r.n_steps, rb.total) for a, r, rb in zip(a_out, results, rewards)]

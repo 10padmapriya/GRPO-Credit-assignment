@@ -36,6 +36,13 @@ def test_summary_numbers(setup):
     assert s.no_answer_rate == 0.25
     assert s.format_ok == 0.75 and s.acc_given_format_ok == pytest.approx(1 / 3)
     assert s.right_answer_wrong_step == 0.0
+    assert s.full_equation_acc == 0.0 and s.all_equations_correct == 0.0
+    assert s.equation_parse_rate == 0.0
+    assert s.equation_arithmetic_acc is None
+    assert s.equation_operation_acc is None
+    assert s.equation_chain_acc is None
+    assert s.verified_correction_rate == 0.0
+    assert s.off_path_new_error_rate == 0.5
 
 
 def test_informative_groups(setup):

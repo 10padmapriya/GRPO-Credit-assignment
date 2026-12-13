@@ -36,6 +36,12 @@ class GroupStats:
     answer_acc: float                 # mean over all samples = expected outcome reward
     pass_at_g: float                  # share of problems with >= 1 correct sample
     all_steps_correct: float
+    all_equations_correct: float        # complete equation correct at every step
+    full_equation_acc: float            # complete equation accuracy over step slots
+    equation_parse_rate: float
+    equation_arithmetic_acc: float | None  # conditional on a parsed equation
+    equation_operation_acc: float | None   # requested operator/operand, conditional on parse
+    equation_chain_acc: float | None       # lhs follows reported chain, conditional on parse
     step_acc_by_pos: list[float]      # absolute-check accuracy at step 1..n
     hard_step_acc: float | None       # absolute accuracy on hard-op steps (None if no hard op)
     easy_step_acc: float
@@ -47,6 +53,8 @@ class GroupStats:
     format_ok: float                  # share of samples with every step line and an Answer line
     acc_given_format_ok: float        # answer accuracy among well-formatted samples (arithmetic alone)
     right_answer_wrong_step: float    # share of CORRECT answers with a wrong step
+    verified_correction_rate: float | None  # RECOVERY given a parsed off-path predecessor
+    off_path_new_error_rate: float | None   # neither propagation nor recovery after an error
     informative_groups: dict[str, float]  # per reward variant
 
     def row(self) -> dict:
@@ -77,6 +85,11 @@ def summarize(
             for c in r.checks:
                 (hard if c.hard else easy).append(c.absolute)
     correct = [r for r in flat if r.answer_correct]
+    parsed_equations = [c for r in flat for c in r.checks if c.equation_parsed]
+    correction_slots = [
+        c for r in flat for c in r.checks
+        if not c.prev_on_path and c.expected_given_prev is not None
+    ]
 
     inf = {}
     for v in variants:
@@ -89,6 +102,18 @@ def summarize(
         answer_acc=_mean(r.answer_correct for r in flat),
         pass_at_g=_mean(any(r.answer_correct for r in g) for g in groups),
         all_steps_correct=_mean(r.all_steps_correct for r in flat),
+        all_equations_correct=_mean(all(c.equation_correct for c in r.checks) for r in flat),
+        full_equation_acc=_mean(c.equation_correct for r in flat for c in r.checks),
+        equation_parse_rate=_mean(c.equation_parsed for r in flat for c in r.checks),
+        equation_arithmetic_acc=(
+            _mean(c.equation_arithmetic for c in parsed_equations) if parsed_equations else None
+        ),
+        equation_operation_acc=(
+            _mean(c.equation_operation for c in parsed_equations) if parsed_equations else None
+        ),
+        equation_chain_acc=(
+            _mean(c.equation_chain for c in parsed_equations) if parsed_equations else None
+        ),
         step_acc_by_pos=[_mean(r.checks[k].absolute for r in flat) for k in range(n_steps)],
         hard_step_acc=_mean(hard) if hard else None,
         easy_step_acc=_mean(easy),
@@ -100,6 +125,14 @@ def summarize(
         format_ok=_mean(_format_ok(r) for r in flat),
         acc_given_format_ok=_mean(r.answer_correct for r in flat if _format_ok(r)) if any(_format_ok(r) for r in flat) else 0.0,
         right_answer_wrong_step=_mean(r.right_answer_wrong_step for r in correct) if correct else 0.0,
+        verified_correction_rate=(
+            _mean(c.label is StepLabel.RECOVERY for c in correction_slots)
+            if correction_slots else None
+        ),
+        off_path_new_error_rate=(
+            _mean(c.label is StepLabel.NEW_ERROR for c in correction_slots)
+            if correction_slots else None
+        ),
         informative_groups=inf,
     )
 

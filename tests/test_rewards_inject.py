@@ -102,6 +102,22 @@ def test_score_continuation_recovered(p3):
     _, out = score_continuation(case, "Step 2: 14\nStep 3: 15\nAnswer: 15")
     assert out.recovered and out.recovery_step == 2 and out.answer_correct
     assert out.labels_after == ["recovery", "correct"]
+    assert out.recovery_kind == "fixed" and out.unverified_correction
+
+
+def test_recovery_equation_distinguishes_genuine_and_false_correction(p3):
+    case = make_injection_cases([p3], "middle", seed=0)[0]
+    _, genuine = score_continuation(
+        case, "Step 2: 7 * 2 = 14\nStep 3: 14 + 1 = 15\nAnswer: 15",
+    )
+    assert genuine.genuine_correction
+    assert not genuine.false_correction and not genuine.unverified_correction
+
+    _, false = score_continuation(
+        case, "Step 2: 999 * 2 = 14\nStep 3: 14 + 1 = 15\nAnswer: 15",
+    )
+    assert false.false_correction
+    assert not false.genuine_correction and not false.unverified_correction
 
 
 def test_score_continuation_stayed_consistent(p3):

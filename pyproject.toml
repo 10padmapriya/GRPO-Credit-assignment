@@ -5,6 +5,9 @@ description = "Task generator, step verifiers and rewards for the GRPO credit-as
 requires-python = ">=3.10"
 dependencies = []
 
+[tool.setuptools]
+packages = ["grpo_credit"]
+
 [project.optional-dependencies]
 dev = ["pytest"]
 train = ["trl", "transformers", "datasets", "torch"]

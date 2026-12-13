@@ -3,6 +3,7 @@ import random
 import pytest
 
 from grpo_credit import Op, Problem, TaskConfig, generate_dataset, problem_key, verify
+from grpo_credit.reproducibility import split_manifest
 
 
 @pytest.mark.parametrize("n_steps", [2, 4, 6, 8])
@@ -49,6 +50,17 @@ def test_problems_unique_and_exclude_keeps_splits_disjoint():
     assert len(keys) == 500
     test = generate_dataset(cfg, 200, seed=1, exclude=keys)
     assert not keys & {problem_key(p) for p in test}
+
+
+def test_split_manifest_is_deterministic_and_reports_overlap():
+    cfg = TaskConfig(n_steps=4)
+    dev = generate_dataset(cfg, 5, seed=10)
+    test = generate_dataset(cfg, 5, seed=11, exclude={problem_key(p) for p in dev})
+    first = split_manifest(cfg.tag(), {"dev": (10, dev), "test": (11, test)})
+    second = split_manifest(cfg.tag(), {"dev": (10, dev), "test": (11, test)})
+    assert first == second
+    assert first["overlap_counts"]["dev:test"] == 0
+    assert len(first["splits"]["test"]["sha256"]) == 64
 
 
 def test_operand_knob_changes_magnitude():

@@ -33,7 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from grpo_credit import TaskConfig, generate_dataset  # noqa: E402
+from grpo_credit import TaskConfig, generate_dataset, problem_key  # noqa: E402
 from grpo_credit.hf import pick_device  # noqa: E402
 from grpo_credit.inject import make_injection_cases, score_continuation  # noqa: E402
 from train_grpo import warmup_keys  # noqa: E402
@@ -76,9 +76,16 @@ def summarise(rows: list[dict]) -> dict:
     n = len(rows)
     rec = sum(r["recovered"] for r in rows)
     fixed = sum(r["recovery_kind"] == "fixed" for r in rows)
+    genuine = sum(r["genuine_correction"] for r in rows)
+    false = sum(r["false_correction"] for r in rows)
+    unverified = sum(r["unverified_correction"] for r in rows)
     car = sum(r["carried"] for r in rows)
+    off_path_new_error = sum(r["off_path_new_error"] for r in rows)
     return {"n": n, "recovered": rec / n, "fixed": fixed / n, "lucky": (rec - fixed) / n,
+            "genuine_correction": genuine / n, "false_correction": false / n,
+            "unverified_correction": unverified / n,
             "carried": car / n, "other": (n - rec - car) / n,
+            "off_path_new_error": off_path_new_error / n,
             "answer_correct": sum(r["answer_correct"] for r in rows) / n,
             "finished": sum(r["finished"] for r in rows) / n}
 
@@ -95,6 +102,10 @@ def main(argv=None):
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--max-new-tokens", type=int, default=320)
     ap.add_argument("--seed", type=int, default=0, help="seed for the planted wrong values")
+    ap.add_argument("--dataset-seed", type=int, default=515_151,
+                    help="must match train_grpo.py --test-seed for final evaluation")
+    ap.add_argument("--dev-seed", type=int, default=424_242)
+    ap.add_argument("--dev-n", type=int, default=200)
     ap.add_argument("--device", default="auto")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
@@ -103,7 +114,22 @@ def main(argv=None):
     hard = None if a.hard_op == "none" else a.hard_op
     hard_pos = int(a.hard_pos) if a.hard_pos.isdigit() else a.hard_pos
     task = TaskConfig(n_steps=a.n_steps, hard_op=hard, hard_pos=hard_pos, max_operand=a.max_operand)
-    probs = generate_dataset(task, a.n, seed=424_242, prefix=f"{task.tag()}-eval", exclude=warmup_keys())
+    excluded = warmup_keys()
+    dev = generate_dataset(
+        task,
+        a.dev_n,
+        seed=a.dev_seed,
+        prefix=f"{task.tag()}-dev",
+        exclude=excluded,
+    )
+    excluded |= {problem_key(p) for p in dev}
+    probs = generate_dataset(
+        task,
+        a.n,
+        seed=a.dataset_seed,
+        prefix=f"{task.tag()}-test",
+        exclude=excluded,
+    )
     # same planted values for every model, so results are paired
     cases = {pt: make_injection_cases(probs, pt, seed=a.seed + i) for i, pt in enumerate(a.points)}
 
@@ -125,12 +151,14 @@ def main(argv=None):
                 conts = m.continue_greedy([m.prompt(c.problem.prompt(), c.prefix) for c in chunk])
                 for c, cont in zip(chunk, conts):
                     res, o = score_continuation(c, cont)
-                    kind = None
-                    if o.recovered:
-                        kind = "fixed" if o.labels_after[o.recovery_step - c.k - 1] == "recovery" else "lucky"
                     row = {"model": name, "point": pt, "id": c.problem.id, "k": c.k, "wrong": c.wrong,
                            "true": c.problem.states[c.k], "recovered": o.recovered,
-                           "recovery_step": o.recovery_step, "recovery_kind": kind, "carried": o.stayed_consistent,
+                           "recovery_step": o.recovery_step, "recovery_kind": o.recovery_kind,
+                           "genuine_correction": o.genuine_correction,
+                           "false_correction": o.false_correction,
+                           "unverified_correction": o.unverified_correction,
+                           "carried": o.stayed_consistent,
+                           "off_path_new_error": "new_error" in o.labels_after,
                            "answer_correct": o.answer_correct, "finished": res.finished,
                            "labels_after": o.labels_after, "continuation": cont}
                     rows.append(row)

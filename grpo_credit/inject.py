@@ -73,12 +73,21 @@ class RecoveryOutcome:
     stayed_consistent: bool        # every later step PROPAGATED (followed its own mistake)
     answer_correct: bool
     labels_after: list[str]
+    recovery_kind: str | None      # fixed, lucky, or None
+    genuine_correction: bool       # fixed and complete equation matches the true operation
+    false_correction: bool         # fixed with a parsed but invalid/miscopied equation
+    unverified_correction: bool    # fixed but no complete equation was parseable
 
 
 def score_continuation(case: InjectionCase, continuation: str) -> tuple[VerifyResult, RecoveryOutcome]:
     result = verify(case.problem, case.prefix + continuation)
     after = result.checks[case.k:]  # steps k+1..n
     rec = next((c.k for c in after if c.absolute), None)
+    recovery_check = result.checks[rec - 1] if rec is not None else None
+    kind = None
+    if recovery_check is not None:
+        kind = "fixed" if recovery_check.label is StepLabel.RECOVERY else "lucky"
+    parsed_equation = result.parsed.equations[rec - 1] if rec is not None else None
     outcome = RecoveryOutcome(
         k=case.k,
         recovered=rec is not None,
@@ -86,5 +95,11 @@ def score_continuation(case: InjectionCase, continuation: str) -> tuple[VerifyRe
         stayed_consistent=bool(after) and all(c.label is StepLabel.PROPAGATED for c in after),
         answer_correct=result.answer_correct,
         labels_after=[c.label.value for c in after],
+        recovery_kind=kind,
+        genuine_correction=bool(kind == "fixed" and recovery_check.equation_correct),
+        false_correction=bool(
+            kind == "fixed" and parsed_equation is not None and not recovery_check.equation_correct
+        ),
+        unverified_correction=bool(kind == "fixed" and parsed_equation is None),
     )
     return result, outcome

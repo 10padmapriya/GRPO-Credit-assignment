@@ -32,29 +32,87 @@ from grpo_credit.warmup import (  # noqa: E402
     LONG_OPERANDS, LONG_STEPS, reference_example, self_example, warmup_problems)
 
 
+def fully_correct(r: dict) -> bool:
+    return r["answer_correct"] and r["step_acc"] == 1.0
+
+
+def selected_rows(rows: list[dict], keep: str) -> list[dict]:
+    return [r for r in rows if fully_correct(r)] if keep == "correct" else rows
+
+
 def build_self(a, device) -> list[dict]:
     sampler = HFSampler(a.model, device, "auto")
-    # oversample: some solutions cannot be read even leniently
-    problems = warmup_problems(int(a.n_examples / a.samples_per_problem * 1.6) + 8, seed=a.seed + 50_000)
-    out, t0 = [], time.time()
-    for i in range(0, len(problems), a.gen_batch):
+    # Correct-only data needs extra candidates because some readable generations
+    # contain an incorrect answer or intermediate state.
+    oversample = 3.2 if a.keep == "correct" else 1.6
+    problems = warmup_problems(
+        int(a.n_examples / a.samples_per_problem * oversample) + 8,
+        seed=a.seed + 50_000,
+    )
+    partial = a.data_dir / "self_build.partial.jsonl"
+    progress = a.data_dir / "self_build.progress.json"
+    signature = {
+        "model": str(a.model),
+        "n_examples": a.n_examples,
+        "samples_per_problem": a.samples_per_problem,
+        "seed": a.seed,
+        "max_new_tokens": a.max_new_tokens,
+    }
+    out, processed = [], 0
+    if not a.rebuild and partial.exists() and progress.exists():
+        state = json.loads(progress.read_text())
+        if state.get("signature") == signature:
+            out = [json.loads(line) for line in partial.open()]
+            processed = state["processed_problems"]
+            print(f"resuming self warm-up at problem {processed}, {len(out)} usable rows")
+    if a.rebuild or processed == 0:
+        partial.parent.mkdir(parents=True, exist_ok=True)
+        partial.write_text("")
+        progress.write_text(json.dumps({
+            "signature": signature,
+            "processed_problems": 0,
+            "usable_rows": 0,
+        }, indent=2))
+
+    t0 = time.time()
+    for i in range(processed, len(problems), a.gen_batch):
         chunk = problems[i:i + a.gen_batch]
         groups = sampler.sample([p.prompt() for p in chunk], a.samples_per_problem, 0.7, a.max_new_tokens, seed=a.seed + i)
+        new_rows = []
         for p, comps in zip(chunk, groups):
             for c in comps:
                 ex = self_example(p, c)
                 if ex is not None:
                     out.append(ex)
-        print(f"  sampled {i + len(chunk)}/{len(problems)} problems, {len(out)} usable ({time.time() - t0:.0f}s)", flush=True)
-        if len(out) >= a.n_examples:
+                    new_rows.append(ex)
+        with partial.open("a") as f:
+            for row in new_rows:
+                f.write(json.dumps(row) + "\n")
+        state = {
+            "signature": signature,
+            "processed_problems": i + len(chunk),
+            "usable_rows": len(out),
+            "selected_rows": len(selected_rows(out, a.keep)),
+        }
+        tmp = progress.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state, indent=2))
+        tmp.replace(progress)
+        print(
+            f"  sampled {i + len(chunk)}/{len(problems)} problems, "
+            f"{len(out)} readable, {len(selected_rows(out, a.keep))} selected "
+            f"({time.time() - t0:.0f}s this session)",
+            flush=True,
+        )
+        if len(selected_rows(out, a.keep)) >= a.n_examples:
             break
     del sampler
     gc.collect()
-    return out[:a.n_examples]
-
-
-def fully_correct(r: dict) -> bool:
-    return r["answer_correct"] and r["step_acc"] == 1.0
+    kept = selected_rows(out, a.keep)
+    if len(kept) < a.n_examples:
+        raise RuntimeError(
+            f"generated only {len(kept)}/{a.n_examples} selected warm-up examples"
+        )
+    return kept[:a.n_examples]
 
 
 def build_long(a, device) -> list[dict]:
@@ -93,9 +151,10 @@ def build_data(a, device) -> list[dict]:
     path = a.data_dir / f"{a.source}.jsonl"
     if path.exists() and not a.rebuild:
         rows = [json.loads(l) for l in path.open()]
-        if len(rows) >= a.n_examples:
-            print(f"using cached {path} ({len(rows)} rows)")
-            return rows[:a.n_examples]
+        kept = selected_rows(rows, a.keep) if a.source == "self" else rows
+        if len(kept) >= a.n_examples:
+            print(f"using cached {path} ({len(kept)} selected rows)")
+            return kept[:a.n_examples]
     print(f"building {a.source} warm-up data")
     if a.source == "self":
         rows = build_self(a, device)
