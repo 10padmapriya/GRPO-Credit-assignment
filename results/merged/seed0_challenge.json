@@ -1,0 +1,103 @@
+{
+  "split": "challenge",
+  "models": {
+    "R0": {
+      "n": 200,
+      "accuracy": 0.205,
+      "ci_low": 0.15,
+      "ci_high": 0.26
+    },
+    "R2s": {
+      "n": 200,
+      "accuracy": 0.215,
+      "ci_low": 0.16,
+      "ci_high": 0.275
+    },
+    "R2l": {
+      "n": 200,
+      "accuracy": 0.28,
+      "ci_low": 0.22,
+      "ci_high": 0.345
+    },
+    "R3": {
+      "n": 200,
+      "accuracy": 0.32,
+      "ci_low": 0.255,
+      "ci_high": 0.385
+    }
+  },
+  "comparisons": {
+    "R0_minus_R2s": {
+      "n": 200,
+      "accuracy_difference": -0.01,
+      "ci_low": -0.05,
+      "ci_high": 0.03,
+      "mcnemar": {
+        "left_only_correct": 8,
+        "right_only_correct": 10,
+        "discordant": 18,
+        "p_value": 0.8145294189453125
+      }
+    },
+    "R0_minus_R2l": {
+      "n": 200,
+      "accuracy_difference": -0.075,
+      "ci_low": -0.135,
+      "ci_high": -0.015,
+      "mcnemar": {
+        "left_only_correct": 11,
+        "right_only_correct": 26,
+        "discordant": 37,
+        "p_value": 0.020073851919732988
+      }
+    },
+    "R0_minus_R3": {
+      "n": 200,
+      "accuracy_difference": -0.115,
+      "ci_low": -0.175,
+      "ci_high": -0.055,
+      "mcnemar": {
+        "left_only_correct": 8,
+        "right_only_correct": 31,
+        "discordant": 39,
+        "p_value": 0.0002940768754342571
+      }
+    },
+    "R2s_minus_R2l": {
+      "n": 200,
+      "accuracy_difference": -0.065,
+      "ci_low": -0.13,
+      "ci_high": 0.0,
+      "mcnemar": {
+        "left_only_correct": 15,
+        "right_only_correct": 28,
+        "discordant": 43,
+        "p_value": 0.0659940344557981
+      }
+    },
+    "R2s_minus_R3": {
+      "n": 200,
+      "accuracy_difference": -0.105,
+      "ci_low": -0.165,
+      "ci_high": -0.045,
+      "mcnemar": {
+        "left_only_correct": 9,
+        "right_only_correct": 30,
+        "discordant": 39,
+        "p_value": 0.0010650196345523
+      }
+    },
+    "R2l_minus_R3": {
+      "n": 200,
+      "accuracy_difference": -0.04,
+      "ci_low": -0.095,
+      "ci_high": 0.015,
+      "mcnemar": {
+        "left_only_correct": 12,
+        "right_only_correct": 20,
+        "discordant": 32,
+        "p_value": 0.21532714972272515
+      }
+    }
+  }
+}

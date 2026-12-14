@@ -1,0 +1,30 @@
+{
+ "models": [
+  "R0_seed0=runs/confirmatory/r0_seed0/model",
+  "R2s_seed0=runs/confirmatory/r2_scalar_seed0/model",
+  "R2l_seed0=runs/confirmatory/r2_local_seed0/model",
+  "R2s_seed1=runs/confirmatory/r2_scalar_seed1/model",
+  "R2l_seed1=runs/confirmatory/r2_local_seed1/model",
+  "R2s_seed2=runs/confirmatory/r2_scalar_seed2/model",
+  "R2l_seed2=runs/confirmatory/r2_local_seed2/model"
+ ],
+ "n_steps": 8,
+ "hard_op": "mod",
+ "hard_pos": "early",
+ "max_operand": 20,
+ "n": 200,
+ "points": [
+  "early",
+  "middle",
+  "late"
+ ],
+ "batch": 32,
+ "max_new_tokens": 320,
+ "seed": 0,
+ "dataset_seed": 515151,
+ "dev_seed": 424242,
+ "dev_n": 200,
+ "device": "cuda",
+ "out": "results/recovery_nikitha",
+ "task": "n8-mod@early-op20"
+}

@@ -1,0 +1,73 @@
+{
+  "metric": "acc",
+  "conditions": {
+    "R0": {
+      "n_seeds": 3,
+      "values": [
+        0.676,
+        0.638,
+        0.648
+      ],
+      "mean": 0.654,
+      "sample_sd": 0.019697715603592226,
+      "seed_bootstrap_ci_low": 0.638,
+      "seed_bootstrap_ci_high": 0.676,
+      "runs": [
+        "runs/confirmatory/r0_seed0",
+        "runs/confirmatory/r0_seed1",
+        "runs/confirmatory/r0_seed2"
+      ]
+    },
+    "R2_scalar": {
+      "n_seeds": 3,
+      "values": [
+        0.656,
+        0.658,
+        0.642
+      ],
+      "mean": 0.652,
+      "sample_sd": 0.008717797887081356,
+      "seed_bootstrap_ci_low": 0.642,
+      "seed_bootstrap_ci_high": 0.658,
+      "runs": [
+        "runs/confirmatory/r2_scalar_seed0",
+        "runs/confirmatory/r2_scalar_seed1",
+        "runs/confirmatory/r2_scalar_seed2"
+      ]
+    },
+    "R2_local": {
+      "n_seeds": 3,
+      "values": [
+        0.648,
+        0.628,
+        0.67
+      ],
+      "mean": 0.6486666666666667,
+      "sample_sd": 0.021007935008784992,
+      "seed_bootstrap_ci_low": 0.628,
+      "seed_bootstrap_ci_high": 0.67,
+      "runs": [
+        "runs/confirmatory/r2_local_seed0",
+        "runs/confirmatory/r2_local_seed1",
+        "runs/confirmatory/r2_local_seed2"
+      ]
+    },
+    "R3_local": {
+      "n_seeds": 3,
+      "values": [
+        0.676,
+        0.694,
+        0.668
+      ],
+      "mean": 0.6793333333333335,
+      "sample_sd": 0.013316656236958737,
+      "seed_bootstrap_ci_low": 0.668,
+      "seed_bootstrap_ci_high": 0.694,
+      "runs": [
+        "runs/confirmatory/r3_local_seed0",
+        "runs/confirmatory/r3_local_seed1",
+        "runs/confirmatory/r3_local_seed2"
+      ]
+    }
+  }
+}

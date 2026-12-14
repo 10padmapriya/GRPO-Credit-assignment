@@ -1,0 +1,377 @@
+---
+pid: 32209
+cwd: "/Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment"
+command: "chmod +x scripts/colab_watch_downloads.sh\ncat <<'PY' | $HOME/.local/bin/colab exec -s grpo-nlp --timeout 43200\nimport pathlib, tarfile, subprocess, sys, shutil, hashlib, os, time\nroot = pathlib.Path('/content/GRPO-Credit-assignment')\nroot.mkdir(exist_ok=True)\nwith tarfile.open('/content/colab-source.tar') as tf:\n    tf.extractall(root, filter='data')\n(root/'data/warmup').mkdir(parents=True, exist_ok=True)\nshutil.copy2('/content/self.jsonl', root/'data/warmup/self.jsonl')\nparts=sorted(pathlib.Path('/content').glob('part-*'))\nassert len(parts)==24, len(parts)\ntar_path=pathlib.Path('/content/warmup-self-colab-800.tar')\nif not tar_path.exists() or tar_path.stat().st_size < 900_000_000:\n    with tar_path.open('wb') as w:\n        for p in parts: w.write(p.read_bytes())\nckpt_parent=root/'checkpoints'; ckpt_parent.mkdir(parents=True, exist_ok=True)\nckpt=ckpt_parent/'warmup-self-colab-800'\nif not (ckpt/'model.safetensors').exists():\n    with tarfile.open(tar_path) as tf:\n        tf.extractall(ckpt_parent, filter='data')\nh=hashlib.sha256()\nwith (ckpt/'model.safetensors').open('rb') as f:\n    for chunk in iter(lambda: f.read(8*1024*1024), b''): h.update(chunk)\nassert h.hexdigest()=='a5b07e577f549c3b87b3e22a73fdaa669f6ba45790d1d03b3c639a1d1898bf1c'\nprint('CHECKPOINT_OK', flush=True)\nsubprocess.check_call([sys.executable,'-m','pip','install','-q','transformers==4.57.3','datasets==4.2.0','accelerate==1.10.1','pytest==8.4.2','matplotlib==3.10.7','trl==0.24.0'])\nsubprocess.check_call([sys.executable,'-m','pip','install','-q','--no-deps','-e',str(root)])\nimport torch\nprint('READY', torch.cuda.get_device_name(0), flush=True)\nconditions=[\n ('R0','local','r0_seed0'),\n ('R2','scalar','r2_scalar_seed0'),\n ('R2','local','r2_local_seed0'),\n ('R3','local','r3_local_seed0'),\n]\ncommon=['-u','scripts/train_grpo.py','--model','checkpoints/warmup-self-colab-800','--algorithm','grpo','--clip-eps','0.2','--policy-epochs','2','--kl-beta','0.04','--lr','3e-06','--updates','100','--problems','8','--group','8','--micro-batch','4','--generation-batch','8','--eval-every','20','--eval-n','200','--test-n','500','--challenge-n','200','--challenge-steps','12','--seed','0','--device','cuda']\nhb=root/'keepalive.log'\nmaster=open(root/'matrix-seed0.log','w',buffering=1)\nfor reward, assignment, name in conditions:\n    out=root/'runs'/'confirmatory'/name\n    if (out/'model'/'config.json').exists():\n        print('SKIP', name, flush=True)\n        continue\n    cmd=[sys.executable,*common,'--reward',reward,'--credit-assignment',assignment,'--out',str(out)]\n    print('START', name, flush=True)\n    master.write('CMD '+' '.join(cmd)+'\\n'); master.flush()\n    p=subprocess.Popen(cmd,cwd=root,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)\n    (root/'matrix-seed0.pid').write_text(str(p.pid))\n    last_hb=0\n    while True:\n        line=p.stdout.readline()\n        if line:\n            master.write(line); master.flush()\n            print(line, end='', flush=True)\n        elif p.poll() is not None:\n            break\n        now=time.time()\n        if now-last_hb>120:\n            msg=f'keepalive {time.strftime(\"%Y-%m-%d %H:%M:%S\")} condition={name} pid={p.pid}\\n'\n            hb.write_text(msg)\n            print(msg, end='', flush=True)\n            last_hb=now\n            time.sleep(0.1)\n    rc=p.wait()\n    print('DONE', name, 'rc', rc, flush=True)\n    arc=pathlib.Path(f'/content/{name}_small.tar')\n    with tarfile.open(arc,'w') as tf:\n        for fname in ['log.jsonl','eval_predictions.jsonl','split_manifest.json','config.json','manifest.json','samples.jsonl']:\n            fp=out/fname\n            if fp.exists(): tf.add(fp, arcname=f'{name}/{fname}')\n        tf.add(root/'matrix-seed0.log', arcname='matrix-seed0.log')\n    # marker file for watcher\n    pathlib.Path(f'/content/{name}_READY').write_text(str(arc.stat().st_size))\n    print('PACKED', arc, arc.stat().st_size, flush=True)\n    if rc!=0:\n        raise SystemExit(rc)\nprint('ALL_CONDITIONS_DONE', flush=True)\nPY"
+title: "Start matrix keepalive after upload"
+status: failed   
+started_at: 2026-12-11T15:39:20.612Z
+running_for_ms: 14262747 
+---
+CHECKPOINT_OK
+READY Tesla T4
+START r0_seed0
+The tokenizer you are loading from 'checkpoints/warmup-self-colab-800' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+keepalive 2026-12-11 15:40:17 condition=r0_seed0 pid=1680
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797003618.459142    1680 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797003622.547857    1680 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+trainable params 119M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (69.6s)
+u  1 reward 0.547 acc 0.547 fin 1.00 useful 0.25 gn 1.67 clip 0.00 (18.3s gen, 70.0s)
+keepalive 2026-12-11 15:42:47 condition=r0_seed0 pid=1680
+u  2 reward 0.312 acc 0.312 fin 1.00 useful 0.38 gn 0.25 clip 0.00 (19.0s gen, 71.8s)
+u  3 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.24 clip 0.00 (19.7s gen, 73.1s)
+keepalive 2026-12-11 15:45:13 condition=r0_seed0 pid=1680
+u  4 reward 0.312 acc 0.312 fin 1.00 useful 0.62 gn 0.53 clip 0.00 (19.9s gen, 73.7s)
+u  5 reward 0.312 acc 0.312 fin 1.00 useful 0.25 gn 0.38 clip 0.00 (19.3s gen, 73.0s)
+keepalive 2026-12-11 15:47:40 condition=r0_seed0 pid=1680
+u  6 reward 0.547 acc 0.547 fin 1.00 useful 0.62 gn 0.78 clip 0.00 (18.9s gen, 72.5s)
+u  7 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.51 clip 0.00 (18.4s gen, 70.6s)
+keepalive 2026-12-11 15:50:04 condition=r0_seed0 pid=1680
+u  8 reward 0.812 acc 0.812 fin 1.00 useful 0.25 gn 0.49 clip 0.00 (18.6s gen, 71.3s)
+u  9 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.45 clip 0.00 (19.7s gen, 73.4s)
+keepalive 2026-12-11 15:52:30 condition=r0_seed0 pid=1680
+u 10 reward 0.625 acc 0.625 fin 1.00 useful 0.38 gn 0.64 clip 0.00 (19.6s gen, 73.1s)
+u 11 reward 0.516 acc 0.516 fin 1.00 useful 0.50 gn 0.75 clip 0.00 (19.4s gen, 73.1s)
+keepalive 2026-12-11 15:54:57 condition=r0_seed0 pid=1680
+u 12 reward 0.438 acc 0.438 fin 1.00 useful 0.50 gn 0.87 clip 0.00 (18.8s gen, 72.2s)
+u 13 reward 0.438 acc 0.438 fin 1.00 useful 0.38 gn 1.25 clip 0.00 (20.9s gen, 75.9s)
+keepalive 2026-12-11 15:57:26 condition=r0_seed0 pid=1680
+u 14 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.44 clip 0.00 (19.6s gen, 73.1s)
+u 15 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 0.65 clip 0.00 (19.2s gen, 72.8s)
+keepalive 2026-12-11 15:59:53 condition=r0_seed0 pid=1680
+u 16 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (18.3s gen, 70.3s)
+u 17 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (18.8s gen, 71.9s)
+keepalive 2026-12-11 16:02:16 condition=r0_seed0 pid=1680
+u 18 reward 0.547 acc 0.547 fin 1.00 useful 0.25 gn 0.36 clip 0.00 (19.1s gen, 72.7s)
+u 19 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.50 clip 0.00 (19.1s gen, 72.6s)
+keepalive 2026-12-11 16:04:42 condition=r0_seed0 pid=1680
+u 20 reward 0.562 acc 0.562 fin 1.00 useful 0.25 gn 1.77 clip 0.00 (18.4s gen, 70.8s)
+[dev u20] acc 0.600 finished 1.000 hard 0.715 (69.9s)
+keepalive 2026-12-11 16:07:03 condition=r0_seed0 pid=1680
+u 21 reward 0.281 acc 0.281 fin 1.00 useful 0.38 gn 0.80 clip 0.00 (18.0s gen, 70.1s)
+u 22 reward 0.719 acc 0.719 fin 1.00 useful 0.38 gn 0.62 clip 0.00 (18.9s gen, 72.0s)
+keepalive 2026-12-11 16:09:26 condition=r0_seed0 pid=1680
+u 23 reward 0.562 acc 0.562 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (18.5s gen, 70.9s)
+u 24 reward 0.531 acc 0.531 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.7s gen, 72.1s)
+keepalive 2026-12-11 16:11:49 condition=r0_seed0 pid=1680
+u 25 reward 0.406 acc 0.406 fin 1.00 useful 0.38 gn 0.42 clip 0.00 (19.6s gen, 73.3s)
+u 26 reward 0.812 acc 0.812 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.9s gen, 72.1s)
+keepalive 2026-12-11 16:14:16 condition=r0_seed0 pid=1680
+u 27 reward 0.688 acc 0.688 fin 1.00 useful 0.62 gn 1.56 clip 0.00 (20.2s gen, 74.3s)
+u 28 reward 0.781 acc 0.781 fin 1.00 useful 0.25 gn 0.44 clip 0.00 (20.8s gen, 76.1s)
+keepalive 2026-12-11 16:16:47 condition=r0_seed0 pid=1680
+u 29 reward 0.750 acc 0.750 fin 1.00 useful 0.50 gn 0.74 clip 0.00 (19.1s gen, 72.3s)
+u 30 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.63 clip 0.00 (19.9s gen, 73.7s)
+keepalive 2026-12-11 16:19:14 condition=r0_seed0 pid=1680
+u 31 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.66 clip 0.00 (18.7s gen, 72.1s)
+u 32 reward 0.469 acc 0.469 fin 1.00 useful 0.38 gn 0.40 clip 0.00 (19.4s gen, 73.1s)
+keepalive 2026-12-11 16:21:40 condition=r0_seed0 pid=1680
+u 33 reward 0.562 acc 0.562 fin 1.00 useful 0.38 gn 0.55 clip 0.00 (18.3s gen, 70.6s)
+u 34 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 1.95 clip 0.00 (18.4s gen, 70.9s)
+keepalive 2026-12-11 16:24:02 condition=r0_seed0 pid=1680
+u 35 reward 0.469 acc 0.469 fin 1.00 useful 0.50 gn 0.49 clip 0.00 (19.1s gen, 72.7s)
+u 36 reward 0.516 acc 0.516 fin 1.00 useful 0.25 gn 0.50 clip 0.00 (19.5s gen, 73.4s)
+keepalive 2026-12-11 16:26:29 condition=r0_seed0 pid=1680
+u 37 reward 0.328 acc 0.328 fin 1.00 useful 0.62 gn 0.60 clip 0.00 (18.5s gen, 70.8s)
+u 38 reward 0.438 acc 0.438 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (19.0s gen, 72.6s)
+keepalive 2026-12-11 16:28:53 condition=r0_seed0 pid=1680
+u 39 reward 0.609 acc 0.609 fin 1.00 useful 0.50 gn 0.56 clip 0.00 (19.6s gen, 73.2s)
+u 40 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.11 clip 0.00 (19.0s gen, 72.2s)
+keepalive 2026-12-11 16:31:19 condition=r0_seed0 pid=1680
+[dev u40] acc 0.635 finished 1.000 hard 0.715 (70.6s)
+u 41 reward 0.500 acc 0.500 fin 1.00 useful 0.00 gn 0.01 clip 0.00 (18.9s gen, 71.8s)
+keepalive 2026-12-11 16:33:42 condition=r0_seed0 pid=1680
+u 42 reward 0.672 acc 0.672 fin 1.00 useful 0.38 gn 0.70 clip 0.00 (18.8s gen, 72.0s)
+u 43 reward 0.203 acc 0.203 fin 1.00 useful 0.25 gn 0.65 clip 0.00 (19.8s gen, 73.4s)
+keepalive 2026-12-11 16:36:08 condition=r0_seed0 pid=1680
+u 44 reward 0.375 acc 0.375 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (19.1s gen, 72.4s)
+u 45 reward 0.719 acc 0.719 fin 1.00 useful 0.12 gn 0.31 clip 0.00 (18.4s gen, 70.7s)
+keepalive 2026-12-11 16:38:32 condition=r0_seed0 pid=1680
+u 46 reward 0.641 acc 0.641 fin 1.00 useful 0.12 gn 0.17 clip 0.00 (18.7s gen, 71.9s)
+u 47 reward 0.469 acc 0.469 fin 1.00 useful 0.25 gn 0.79 clip 0.00 (19.0s gen, 72.4s)
+keepalive 2026-12-11 16:40:57 condition=r0_seed0 pid=1680
+u 48 reward 0.578 acc 0.578 fin 1.00 useful 0.38 gn 1.37 clip 0.00 (19.2s gen, 72.7s)
+u 49 reward 0.594 acc 0.594 fin 1.00 useful 0.62 gn 0.80 clip 0.00 (18.9s gen, 72.2s)
+keepalive 2026-12-11 16:43:23 condition=r0_seed0 pid=1680
+u 50 reward 0.531 acc 0.531 fin 1.00 useful 0.12 gn 0.25 clip 0.00 (19.8s gen, 73.5s)
+u 51 reward 0.188 acc 0.188 fin 1.00 useful 0.12 gn 1.30 clip 0.00 (19.7s gen, 73.6s)
+keepalive 2026-12-11 16:45:51 condition=r0_seed0 pid=1680
+u 52 reward 0.984 acc 0.984 fin 1.00 useful 0.12 gn 0.58 clip 0.00 (19.4s gen, 72.8s)
+u 53 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.88 clip 0.00 (18.8s gen, 72.1s)
+keepalive 2026-12-11 16:48:17 condition=r0_seed0 pid=1680
+u 54 reward 0.375 acc 0.375 fin 1.00 useful 0.75 gn 1.07 clip 0.00 (19.2s gen, 72.7s)
+u 55 reward 0.656 acc 0.656 fin 1.00 useful 0.12 gn 0.65 clip 0.00 (19.4s gen, 73.3s)
+keepalive 2026-12-11 16:50:43 condition=r0_seed0 pid=1680
+u 56 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.39 clip 0.00 (18.9s gen, 72.4s)
+u 57 reward 0.609 acc 0.609 fin 1.00 useful 0.25 gn 0.55 clip 0.00 (19.0s gen, 72.1s)
+keepalive 2026-12-11 16:53:09 condition=r0_seed0 pid=1680
+u 58 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.78 clip 0.00 (18.6s gen, 70.8s)
+u 59 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (18.2s gen, 70.5s)
+keepalive 2026-12-11 16:55:31 condition=r0_seed0 pid=1680
+u 60 reward 0.453 acc 0.453 fin 1.00 useful 0.25 gn 0.43 clip 0.00 (19.3s gen, 72.8s)
+[dev u60] acc 0.650 finished 1.000 hard 0.725 (69.9s)
+keepalive 2026-12-11 16:57:54 condition=r0_seed0 pid=1680
+u 61 reward 0.422 acc 0.422 fin 1.00 useful 0.12 gn 0.24 clip 0.00 (19.4s gen, 73.1s)
+u 62 reward 0.516 acc 0.516 fin 1.00 useful 0.25 gn 0.56 clip 0.00 (17.9s gen, 70.0s)
+keepalive 2026-12-11 17:00:18 condition=r0_seed0 pid=1680
+u 63 reward 0.578 acc 0.578 fin 1.00 useful 0.38 gn 0.77 clip 0.00 (18.5s gen, 71.7s)
+u 64 reward 0.719 acc 0.719 fin 1.00 useful 0.25 gn 0.29 clip 0.00 (18.6s gen, 71.7s)
+keepalive 2026-12-11 17:02:42 condition=r0_seed0 pid=1680
+u 65 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.65 clip 0.00 (18.3s gen, 70.4s)
+u 66 reward 0.719 acc 0.719 fin 1.00 useful 0.25 gn 0.26 clip 0.00 (19.4s gen, 73.2s)
+keepalive 2026-12-11 17:05:06 condition=r0_seed0 pid=1680
+u 67 reward 0.766 acc 0.766 fin 1.00 useful 0.50 gn 0.62 clip 0.00 (18.4s gen, 70.7s)
+u 68 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (19.3s gen, 72.9s)
+keepalive 2026-12-11 17:07:31 condition=r0_seed0 pid=1680
+u 69 reward 0.578 acc 0.578 fin 1.00 useful 0.25 gn 0.44 clip 0.00 (19.2s gen, 72.6s)
+u 70 reward 0.562 acc 0.562 fin 1.00 useful 0.25 gn 0.53 clip 0.00 (18.3s gen, 70.9s)
+keepalive 2026-12-11 17:09:55 condition=r0_seed0 pid=1680
+u 71 reward 0.828 acc 0.828 fin 1.00 useful 0.38 gn 0.86 clip 0.00 (18.7s gen, 71.9s)
+u 72 reward 0.734 acc 0.734 fin 1.00 useful 0.50 gn 0.71 clip 0.00 (18.4s gen, 70.8s)
+keepalive 2026-12-11 17:12:19 condition=r0_seed0 pid=1680
+u 73 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (19.3s gen, 73.2s)
+u 74 reward 0.453 acc 0.453 fin 1.00 useful 0.62 gn 0.96 clip 0.00 (22.1s gen, 75.5s)
+keepalive 2026-12-11 17:14:48 condition=r0_seed0 pid=1680
+u 75 reward 0.391 acc 0.391 fin 1.00 useful 0.12 gn 0.60 clip 0.00 (19.4s gen, 72.9s)
+u 76 reward 0.656 acc 0.656 fin 1.00 useful 0.62 gn 0.90 clip 0.00 (19.2s gen, 72.8s)
+keepalive 2026-12-11 17:17:15 condition=r0_seed0 pid=1680
+u 77 reward 0.750 acc 0.750 fin 1.00 useful 0.38 gn 0.47 clip 0.00 (18.8s gen, 72.1s)
+u 78 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.37 clip 0.00 (19.8s gen, 73.5s)
+keepalive 2026-12-11 17:19:41 condition=r0_seed0 pid=1680
+u 79 reward 0.609 acc 0.609 fin 1.00 useful 0.38 gn 0.99 clip 0.00 (19.7s gen, 73.8s)
+u 80 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 0.79 clip 0.00 (20.4s gen, 74.7s)
+keepalive 2026-12-11 17:22:10 condition=r0_seed0 pid=1680
+[dev u80] acc 0.685 finished 1.000 hard 0.77 (70.5s)
+u 81 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.49 clip 0.00 (18.1s gen, 70.2s)
+keepalive 2026-12-11 17:24:31 condition=r0_seed0 pid=1680
+u 82 reward 0.406 acc 0.406 fin 1.00 useful 0.25 gn 0.57 clip 0.00 (19.0s gen, 72.4s)
+u 83 reward 0.516 acc 0.516 fin 1.00 useful 0.38 gn 0.46 clip 0.00 (18.9s gen, 72.2s)
+keepalive 2026-12-11 17:26:57 condition=r0_seed0 pid=1680
+u 84 reward 0.781 acc 0.781 fin 1.00 useful 0.12 gn 0.24 clip 0.00 (18.3s gen, 70.7s)
+u 85 reward 0.688 acc 0.688 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (18.4s gen, 70.9s)
+keepalive 2026-12-11 17:29:19 condition=r0_seed0 pid=1680
+u 86 reward 0.875 acc 0.875 fin 1.00 useful 0.00 gn 0.01 clip 0.00 (19.2s gen, 72.7s)
+[W1211 17:31:17.827597493 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 778043392 bytes (free: 775749632, total: 15637086208).
+u 87 reward 0.625 acc 0.625 fin 0.88 useful 0.00 gn 0.04 clip 0.00 (44.5s gen, 116.8s)
+keepalive 2026-12-11 17:32:30 condition=r0_seed0 pid=1680
+u 88 reward 0.547 acc 0.547 fin 1.00 useful 0.50 gn 1.15 clip 0.00 (19.1s gen, 72.5s)
+u 89 reward 0.844 acc 0.844 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (18.6s gen, 70.9s)
+keepalive 2026-12-11 17:34:54 condition=r0_seed0 pid=1680
+u 90 reward 0.500 acc 0.500 fin 1.00 useful 0.75 gn 0.92 clip 0.00 (19.3s gen, 73.0s)
+u 91 reward 0.750 acc 0.750 fin 1.00 useful 0.00 gn 0.02 clip 0.00 (19.2s gen, 72.8s)
+keepalive 2026-12-11 17:37:21 condition=r0_seed0 pid=1680
+u 92 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (19.7s gen, 73.6s)
+u 93 reward 0.375 acc 0.375 fin 0.98 useful 0.00 gn 0.39 clip 0.00 (44.4s gen, 116.1s)
+keepalive 2026-12-11 17:40:31 condition=r0_seed0 pid=1680
+u 94 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.43 clip 0.00 (18.9s gen, 72.3s)
+u 95 reward 0.141 acc 0.141 fin 0.86 useful 0.12 gn 0.27 clip 0.00 (44.6s gen, 116.8s)
+keepalive 2026-12-11 17:43:41 condition=r0_seed0 pid=1680
+u 96 reward 0.922 acc 0.922 fin 0.98 useful 0.25 gn 0.57 clip 0.00 (44.5s gen, 116.1s)
+u 97 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (19.8s gen, 73.6s)
+keepalive 2026-12-11 17:46:51 condition=r0_seed0 pid=1680
+u 98 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.18 clip 0.00 (18.5s gen, 71.0s)
+u 99 reward 0.562 acc 0.562 fin 0.94 useful 0.38 gn 0.75 clip 0.00 (44.4s gen, 116.2s)
+keepalive 2026-12-11 17:49:59 condition=r0_seed0 pid=1680
+u100 reward 0.609 acc 0.609 fin 1.00 useful 0.25 gn 0.45 clip 0.00 (19.7s gen, 73.5s)
+[dev u100] acc 0.670 finished 1.000 hard 0.74 (69.5s)
+keepalive 2026-12-11 17:52:23 condition=r0_seed0 pid=1680
+[test u100] acc 0.676 finished 0.996 hard 0.768 (195.1s)
+keepalive 2026-12-11 17:55:38 condition=r0_seed0 pid=1680
+[challenge u100] acc 0.205 finished 0.525 hard 0.775 (167.4s)
+keepalive 2026-12-11 17:58:26 condition=r0_seed0 pid=1680
+done in 138.1 min; model in /content/GRPO-Credit-assignment/runs/confirmatory/r0_seed0/model
+DONE r0_seed0 rc 0
+PACKED /content/r0_seed0_small.tar 12052480
+START r2_scalar_seed0
+The tokenizer you are loading from 'checkpoints/warmup-self-colab-800' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+keepalive 2026-12-11 17:58:46 condition=r2_scalar_seed0 pid=35332
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797011926.848523   35332 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797011930.781774   35332 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+trainable params 119M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (69.6s)
+u  1 reward 0.638 acc 0.547 fin 1.00 useful 0.25 gn 1.30 clip 0.00 (18.9s gen, 69.2s)
+keepalive 2026-12-11 18:01:15 condition=r2_scalar_seed0 pid=35332
+u  2 reward 0.365 acc 0.328 fin 1.00 useful 0.38 gn 0.27 clip 0.00 (18.7s gen, 70.6s)
+u  3 reward 0.473 acc 0.438 fin 1.00 useful 0.38 gn 0.25 clip 0.00 (19.4s gen, 72.2s)
+keepalive 2026-12-11 18:03:39 condition=r2_scalar_seed0 pid=35332
+u  4 reward 0.479 acc 0.375 fin 1.00 useful 0.75 gn 0.71 clip 0.00 (20.0s gen, 73.3s)
+u  5 reward 0.392 acc 0.312 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (19.2s gen, 72.5s)
+keepalive 2026-12-11 18:06:05 condition=r2_scalar_seed0 pid=35332
+u  6 reward 0.678 acc 0.594 fin 1.00 useful 0.38 gn 0.71 clip 0.00 (18.8s gen, 72.3s)
+u  7 reward 0.730 acc 0.656 fin 1.00 useful 0.38 gn 0.78 clip 0.00 (18.3s gen, 70.6s)
+keepalive 2026-12-11 18:08:29 condition=r2_scalar_seed0 pid=35332
+u  8 reward 0.873 acc 0.812 fin 1.00 useful 0.38 gn 0.51 clip 0.00 (18.7s gen, 71.7s)
+u  9 reward 0.418 acc 0.344 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (18.9s gen, 72.3s)
+keepalive 2026-12-11 18:10:54 condition=r2_scalar_seed0 pid=35332
+u 10 reward 0.835 acc 0.781 fin 1.00 useful 0.38 gn 0.62 clip 0.00 (19.6s gen, 73.4s)
+u 11 reward 0.554 acc 0.516 fin 1.00 useful 0.25 gn 0.57 clip 0.00 (18.2s gen, 70.8s)
+keepalive 2026-12-11 18:13:19 condition=r2_scalar_seed0 pid=35332
+u 12 reward 0.505 acc 0.375 fin 1.00 useful 0.62 gn 1.23 clip 0.00 (19.3s gen, 72.7s)
+u 13 reward 0.560 acc 0.406 fin 1.00 useful 0.38 gn 0.87 clip 0.00 (22.3s gen, 75.9s)
+keepalive 2026-12-11 18:15:49 condition=r2_scalar_seed0 pid=35332
+u 14 reward 0.436 acc 0.344 fin 1.00 useful 0.25 gn 0.40 clip 0.00 (19.6s gen, 73.1s)
+u 15 reward 0.789 acc 0.734 fin 1.00 useful 0.50 gn 1.13 clip 0.00 (18.2s gen, 70.5s)
+keepalive 2026-12-11 18:18:13 condition=r2_scalar_seed0 pid=35332
+u 16 reward 0.698 acc 0.672 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (18.3s gen, 70.4s)
+u 17 reward 0.622 acc 0.562 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (17.7s gen, 64.9s)
+keepalive 2026-12-11 18:20:29 condition=r2_scalar_seed0 pid=35332
+u 18 reward 0.509 acc 0.469 fin 1.00 useful 0.38 gn 0.57 clip 0.00 (18.7s gen, 72.0s)
+u 19 reward 0.535 acc 0.453 fin 1.00 useful 0.62 gn 0.73 clip 0.00 (19.1s gen, 72.7s)
+keepalive 2026-12-11 18:22:55 condition=r2_scalar_seed0 pid=35332
+u 20 reward 0.802 acc 0.750 fin 1.00 useful 0.25 gn 0.91 clip 0.00 (18.4s gen, 70.8s)
+[dev u20] acc 0.620 finished 1.000 hard 0.71 (69.1s)
+keepalive 2026-12-11 18:25:15 condition=r2_scalar_seed0 pid=35332
+u 21 reward 0.428 acc 0.375 fin 1.00 useful 0.25 gn 0.54 clip 0.00 (19.0s gen, 72.4s)
+u 22 reward 0.820 acc 0.766 fin 1.00 useful 0.25 gn 0.78 clip 0.00 (19.0s gen, 72.4s)
+keepalive 2026-12-11 18:27:41 condition=r2_scalar_seed0 pid=35332
+[W1211 18:28:51.695844138 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 778043392 bytes (free: 687669248, total: 15637086208).
+u 23 reward 0.641 acc 0.562 fin 0.97 useful 0.38 gn 0.73 clip 0.00 (44.4s gen, 116.1s)
+u 24 reward 0.631 acc 0.531 fin 1.00 useful 0.12 gn 0.32 clip 0.00 (18.8s gen, 72.1s)
+keepalive 2026-12-11 18:30:50 condition=r2_scalar_seed0 pid=35332
+u 25 reward 0.532 acc 0.422 fin 1.00 useful 0.25 gn 0.46 clip 0.00 (19.2s gen, 73.1s)
+u 26 reward 0.750 acc 0.703 fin 1.00 useful 0.38 gn 0.71 clip 0.00 (21.4s gen, 76.7s)
+keepalive 2026-12-11 18:33:20 condition=r2_scalar_seed0 pid=35332
+u 27 reward 0.836 acc 0.812 fin 1.00 useful 0.50 gn 0.76 clip 0.00 (20.0s gen, 73.9s)
+u 28 reward 0.735 acc 0.688 fin 1.00 useful 0.25 gn 0.59 clip 0.00 (20.3s gen, 74.8s)
+keepalive 2026-12-11 18:35:50 condition=r2_scalar_seed0 pid=35332
+u 29 reward 0.707 acc 0.688 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (19.1s gen, 72.3s)
+u 30 reward 0.577 acc 0.453 fin 1.00 useful 0.25 gn 0.49 clip 0.00 (19.9s gen, 73.6s)
+keepalive 2026-12-11 18:38:16 condition=r2_scalar_seed0 pid=35332
+u 31 reward 0.354 acc 0.266 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (37.3s gen, 99.3s)
+u 32 reward 0.560 acc 0.531 fin 1.00 useful 0.38 gn 0.43 clip 0.00 (19.0s gen, 72.6s)
+keepalive 2026-12-11 18:41:09 condition=r2_scalar_seed0 pid=35332
+u 33 reward 0.479 acc 0.375 fin 1.00 useful 0.50 gn 0.80 clip 0.00 (18.2s gen, 70.8s)
+u 34 reward 0.694 acc 0.562 fin 1.00 useful 0.25 gn 0.76 clip 0.00 (18.4s gen, 70.9s)
+keepalive 2026-12-11 18:43:32 condition=r2_scalar_seed0 pid=35332
+u 35 reward 0.773 acc 0.688 fin 1.00 useful 0.62 gn 1.11 clip 0.00 (19.1s gen, 73.0s)
+u 36 reward 0.643 acc 0.562 fin 1.00 useful 0.62 gn 0.87 clip 0.00 (19.5s gen, 73.5s)
+keepalive 2026-12-11 18:45:59 condition=r2_scalar_seed0 pid=35332
+u 37 reward 0.617 acc 0.547 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.6s gen, 71.1s)
+u 38 reward 0.408 acc 0.359 fin 1.00 useful 0.12 gn 0.59 clip 0.00 (19.0s gen, 72.4s)
+keepalive 2026-12-11 18:48:23 condition=r2_scalar_seed0 pid=35332
+u 39 reward 0.672 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (20.4s gen, 74.8s)
+u 40 reward 0.575 acc 0.547 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (19.2s gen, 72.6s)
+keepalive 2026-12-11 18:50:51 condition=r2_scalar_seed0 pid=35332
+[dev u40] acc 0.620 finished 1.000 hard 0.705 (69.9s)
+u 41 reward 0.582 acc 0.594 fin 1.00 useful 0.25 gn 0.48 clip 0.00 (18.9s gen, 72.0s)
+keepalive 2026-12-11 18:53:14 condition=r2_scalar_seed0 pid=35332
+u 42 reward 0.808 acc 0.797 fin 1.00 useful 0.38 gn 0.59 clip 0.00 (18.8s gen, 72.2s)
+u 43 reward 0.349 acc 0.297 fin 1.00 useful 0.38 gn 0.60 clip 0.00 (19.7s gen, 73.3s)
+keepalive 2026-12-11 18:55:40 condition=r2_scalar_seed0 pid=35332
+u 44 reward 0.697 acc 0.641 fin 1.00 useful 0.50 gn 0.53 clip 0.00 (19.1s gen, 72.5s)
+u 45 reward 0.808 acc 0.688 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (18.4s gen, 71.0s)
+keepalive 2026-12-11 18:58:04 condition=r2_scalar_seed0 pid=35332
+u 46 reward 0.672 acc 0.625 fin 1.00 useful 0.00 gn 0.40 clip 0.00 (18.7s gen, 71.7s)
+u 47 reward 0.524 acc 0.484 fin 1.00 useful 0.62 gn 0.68 clip 0.00 (18.9s gen, 72.1s)
+keepalive 2026-12-11 19:00:29 condition=r2_scalar_seed0 pid=35332
+u 48 reward 0.532 acc 0.391 fin 1.00 useful 0.38 gn 1.04 clip 0.00 (19.9s gen, 74.0s)
+u 49 reward 0.707 acc 0.688 fin 1.00 useful 0.25 gn 0.58 clip 0.00 (18.5s gen, 70.8s)
+keepalive 2026-12-11 19:02:55 condition=r2_scalar_seed0 pid=35332
+u 50 reward 0.650 acc 0.578 fin 1.00 useful 0.12 gn 0.41 clip 0.00 (19.7s gen, 73.6s)
+u 51 reward 0.418 acc 0.391 fin 1.00 useful 0.25 gn 1.52 clip 0.00 (19.7s gen, 73.8s)
+keepalive 2026-12-11 19:05:23 condition=r2_scalar_seed0 pid=35332
+u 52 reward 1.000 acc 1.000 fin 1.00 useful 0.00 gn 0.00 clip 0.00 (19.4s gen, 72.7s)
+u 53 reward 0.755 acc 0.672 fin 1.00 useful 0.62 gn 0.78 clip 0.00 (18.8s gen, 71.9s)
+keepalive 2026-12-11 19:07:48 condition=r2_scalar_seed0 pid=35332
+u 54 reward 0.633 acc 0.562 fin 1.00 useful 0.50 gn 1.06 clip 0.00 (19.1s gen, 72.6s)
+u 55 reward 0.715 acc 0.688 fin 1.00 useful 0.12 gn 0.41 clip 0.00 (19.4s gen, 72.8s)
+keepalive 2026-12-11 19:10:14 condition=r2_scalar_seed0 pid=35332
+u 56 reward 0.572 acc 0.500 fin 1.00 useful 0.25 gn 0.53 clip 0.00 (18.8s gen, 72.0s)
+u 57 reward 0.806 acc 0.781 fin 1.00 useful 0.25 gn 0.52 clip 0.00 (19.0s gen, 72.2s)
+keepalive 2026-12-11 19:12:40 condition=r2_scalar_seed0 pid=35332
+u 58 reward 0.500 acc 0.359 fin 1.00 useful 0.38 gn 0.74 clip 0.00 (18.6s gen, 71.2s)
+u 59 reward 0.473 acc 0.391 fin 1.00 useful 0.38 gn 0.68 clip 0.00 (18.3s gen, 70.7s)
+keepalive 2026-12-11 19:15:02 condition=r2_scalar_seed0 pid=35332
+u 60 reward 0.535 acc 0.484 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.7s gen, 72.0s)
+[dev u60] acc 0.620 finished 1.000 hard 0.695 (69.9s)
+keepalive 2026-12-11 19:17:24 condition=r2_scalar_seed0 pid=35332
+u 61 reward 0.458 acc 0.422 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (19.3s gen, 72.9s)
+u 62 reward 0.618 acc 0.531 fin 1.00 useful 0.25 gn 2.95 clip 0.00 (17.7s gen, 65.1s)
+keepalive 2026-12-11 19:19:43 condition=r2_scalar_seed0 pid=35332
+u 63 reward 0.559 acc 0.438 fin 1.00 useful 0.12 gn 0.70 clip 0.00 (18.6s gen, 71.9s)
+u 64 reward 0.720 acc 0.703 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.2s gen, 70.7s)
+keepalive 2026-12-11 19:22:07 condition=r2_scalar_seed0 pid=35332
+u 65 reward 0.532 acc 0.422 fin 1.00 useful 0.12 gn 0.65 clip 0.00 (18.4s gen, 70.9s)
+u 66 reward 0.726 acc 0.703 fin 1.00 useful 0.25 gn 0.55 clip 0.00 (20.1s gen, 74.2s)
+keepalive 2026-12-11 19:24:33 condition=r2_scalar_seed0 pid=35332
+u 67 reward 0.875 acc 0.828 fin 1.00 useful 0.25 gn 0.50 clip 0.00 (18.2s gen, 70.6s)
+u 68 reward 0.645 acc 0.625 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (18.6s gen, 72.2s)
+keepalive 2026-12-11 19:26:56 condition=r2_scalar_seed0 pid=35332
+u 69 reward 0.622 acc 0.578 fin 1.00 useful 0.25 gn 0.71 clip 0.00 (19.2s gen, 72.8s)
+u 70 reward 0.675 acc 0.578 fin 1.00 useful 0.25 gn 3.62 clip 0.00 (18.3s gen, 70.6s)
+keepalive 2026-12-11 19:29:21 condition=r2_scalar_seed0 pid=35332
+u 71 reward 0.911 acc 0.859 fin 1.00 useful 0.38 gn 0.83 clip 0.00 (18.7s gen, 71.9s)
+u 72 reward 0.661 acc 0.609 fin 1.00 useful 0.25 gn 0.94 clip 0.00 (21.3s gen, 76.8s)
+keepalive 2026-12-11 19:31:50 condition=r2_scalar_seed0 pid=35332
+u 73 reward 0.673 acc 0.578 fin 1.00 useful 0.38 gn 0.97 clip 0.00 (19.4s gen, 73.3s)
+u 74 reward 0.543 acc 0.359 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (19.2s gen, 72.8s)
+keepalive 2026-12-11 19:34:17 condition=r2_scalar_seed0 pid=35332
+u 75 reward 0.567 acc 0.484 fin 1.00 useful 0.12 gn 0.75 clip 0.00 (19.0s gen, 72.9s)
+u 76 reward 0.961 acc 0.938 fin 1.00 useful 0.25 gn 0.69 clip 0.00 (19.3s gen, 72.8s)
+keepalive 2026-12-11 19:36:43 condition=r2_scalar_seed0 pid=35332
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/commands/ex │
+│ ecution.py:336 in exec_command                                               │
+│                                                                              │
+│   333 │   │   │   )                                                          │
+│   334 │   │   │   state.store.add(s)                                         │
+│   335 │   │   │                                                              │
+│ ❱ 336 │   │   │   outputs = runtime.execute_code(                            │
+│   337 │   │   │   │   code,                                                  │
+│   338 │   │   │   │   output_hook=_make_script_output_hook(output_image),    │
+│   339 │   │   │   │   timeout=timeout,                                       │
+│                                                                              │
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/runtime.py: │
+│ 259 in execute_code                                                          │
+│                                                                              │
+│   256 │   │   │   │   │   │   if idx < len(outputs):                         │
+│   257 │   │   │   │   │   │   │   output_hook(outputs[idx])                  │
+│   258 │   │   │                                                              │
+│ ❱ 259 │   │   │   reply = self._execute_streaming(code, wrapped_output_hook, │
+│       timeout)                                                               │
+│   260 │   │   │   reply_content = reply["content"] if reply else {"status":  │
+│       "error"}                                                               │
+│   261 │   │                                                                  │
+│   262 │   │   # If there's an error status but no error in outputs,          │
+│       synthesize one                                                         │
+│                                                                              │
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/runtime.py: │
+│ 329 in _execute_streaming                                                    │
+│                                                                              │
+│   326 │   │   │   │   │   return msg                                         │
+│   327 │   │                                                                  │
+│   328 │   │   while True:                                                    │
+│ ❱ 329 │   │   │   msg = next_message(client.get_iopub_msg, "output")         │
+│   330 │   │   │   output_hook(msg)                                           │
+│   331 │   │   │   if (                                                       │
+│   332 │   │   │   │   msg["header"]["msg_type"] == "status"                  │
+│                                                                              │
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/runtime.py: │
+│ 305 in next_message                                                          │
+│                                                                              │
+│   302 │   │   │   deadline = (time.monotonic() + timeout) if timeout is not  │
+│       None else None                                                         │
+│   303 │   │   │   while True:                                                │
+│   304 │   │   │   │   if not client.connection_ready.is_set():               │
+│ ❱ 305 │   │   │   │   │   raise RuntimeError("Connection was lost.")         │
+│   306 │   │   │   │   wait = _WAIT_SLICE_SEC                                 │
+│   307 │   │   │   │   if deadline is not None:                               │
+│   308 │   │   │   │   │   left = deadline - time.monotonic()                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RuntimeError: Connection was lost.
+
+---
+exit_code: 1
+elapsed_ms: 14262747
+ended_at: 2026-12-11T19:37:03.326Z
+---
