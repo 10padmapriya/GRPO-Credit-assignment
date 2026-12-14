@@ -1,0 +1,12 @@
+{
+  "python": "3.12.14 (main, Sep  1 2026, 14:09:38) [Clang 22.1.3 ]",
+  "platform": "macOS-26.6-arm64-arm-64bit",
+  "packages": {
+    "torch": "2.15.0",
+    "transformers": "4.57.0",
+    "datasets": null,
+    "trl": null
+  },
+  "git_commit": "ba3b367d564764d75dfdf10e0c329cc7685a7988",
+  "git_dirty": true
+}

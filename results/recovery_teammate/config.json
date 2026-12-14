@@ -1,0 +1,30 @@
+{
+ "models": [
+  "base=checkpoints/warmup-self-colab-800",
+  "R3_seed0=runs/confirmatory/r3_local_seed0/model",
+  "R3_seed1=runs/confirmatory/r3_local_seed1/model",
+  "R3_seed2=runs/confirmatory/r3_local_seed2/model",
+  "R0_seed1=runs/confirmatory/r0_seed1/model",
+  "R0_seed2=runs/confirmatory/r0_seed2/model",
+  "R4_seed0=runs/confirmatory/r4_recovery_seed0/model"
+ ],
+ "n_steps": 8,
+ "hard_op": "mod",
+ "hard_pos": "early",
+ "max_operand": 20,
+ "n": 200,
+ "points": [
+  "early",
+  "middle",
+  "late"
+ ],
+ "batch": 32,
+ "max_new_tokens": 320,
+ "seed": 0,
+ "dataset_seed": 515151,
+ "dev_seed": 424242,
+ "dev_n": 200,
+ "device": "mps",
+ "out": "results/recovery_teammate",
+ "task": "n8-mod@early-op20"
+}
