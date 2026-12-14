@@ -459,6 +459,27 @@ correction rises to 14.5%, and clean test accuracy drops from the warm-up and R0
 range to 47.6%. A recovery claim needs verified correction without that clean-test
 loss. The current R4 result does not meet that standard.
 
+## Figures
+
+The December 9 exploratory plots `figures/fig1_accuracy`, `figures/fig2_hard_vs_easy`,
+and `figures/fig3_recovery` are left unchanged. Confirmatory figures from the saved
+logs and evaluation summaries are:
+
+- `figures/confirmatory_test.png` and `.pdf`: frozen 8-step test accuracy for R0,
+  R2-scalar, R2-local, and R3-local, with the three seeds, the mean, and the
+  warm-up reference.
+- `figures/confirmatory_challenge.png` and `.pdf`: frozen 12-step challenge
+  accuracy for the same four conditions, seeds, means, and warm-up reference.
+- `figures/confirmatory_recovery.png` and `.pdf`: early planted-error carried rate
+  and genuine-correction rate for the evaluated confirmatory models.
+- `figures/confirmatory_gsm8k.png` and `.pdf`: GSM8K exact match with the saved
+  95% confidence intervals.
+- `figures/confirmatory_learning.png` and `.pdf`: development accuracy versus GRPO
+  update, averaged across the three seeds of each main condition.
+
+Rollouts-to-target from the saved development evaluations are in
+`results/rollouts_to_target.json` and `results/rollouts_to_target.md`.
+
 ## 8. Limitations
 
 The controlled generator covers arithmetic chains rather than the full distribution of
