@@ -1,0 +1,12 @@
+{
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.3",
+    "datasets": "4.2.0",
+    "trl": "0.24.0"
+  },
+  "git_commit": null,
+  "git_dirty": null
+}
