@@ -1,0 +1,647 @@
+{
+  "repo_id": "nikitha0710/grpo-eval-checkpoints",
+  "private": true,
+  "login_user": "nikitha0710",
+  "started_at": "2026-12-14T06:31:18.732332+00:00",
+  "upload_status": "finished",
+  "uploaded_folders": [
+    "r0_seed0",
+    "r2_scalar_seed0",
+    "r2_local_seed0",
+    "r2_scalar_seed1",
+    "r2_local_seed1",
+    "r2_scalar_seed2",
+    "r2_local_seed2"
+  ],
+  "folders": {
+    "r0_seed0": {
+      "local_path": "runs/confirmatory/r0_seed0/model",
+      "path_in_repo": "r0_seed0",
+      "file_count": 7,
+      "total_bytes": 1271798811,
+      "files": [
+        {
+          "name": "chat_template.jinja",
+          "bytes": 2507
+        },
+        {
+          "name": "config.json",
+          "bytes": 1226
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 242
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 1260367448
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 613
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 11422063
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 4712
+        }
+      ],
+      "status": "uploaded",
+      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/c79962174992a82c0749b7b4443d6367ffe2dbc0",
+      "elapsed_seconds": 67.0,
+      "remote_file_count": 7
+    },
+    "r2_scalar_seed0": {
+      "local_path": "runs/confirmatory/r2_scalar_seed0/model",
+      "path_in_repo": "r2_scalar_seed0",
+      "file_count": 10,
+      "total_bytes": 1276248102,
+      "files": [
+        {
+          "name": "added_tokens.json",
+          "bytes": 605
+        },
+        {
+          "name": "chat_template.jinja",
+          "bytes": 2507
+        },
+        {
+          "name": "config.json",
+          "bytes": 1226
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 242
+        },
+        {
+          "name": "merges.txt",
+          "bytes": 1671853
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 1260367448
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 613
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 11422063
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 4712
+        },
+        {
+          "name": "vocab.json",
+          "bytes": 2776833
+        }
+      ],
+      "status": "uploaded",
+      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/1b8b1f1bb4aa8625c58a987734a90ef74b931f1e",
+      "elapsed_seconds": 66.6,
+      "remote_file_count": 10
+    },
+    "r2_local_seed0": {
+      "local_path": "runs/confirmatory/r2_local_seed0/model",
+      "path_in_repo": "r2_local_seed0",
+      "file_count": 10,
+      "total_bytes": 1276248102,
+      "files": [
+        {
+          "name": "added_tokens.json",
+          "bytes": 605
+        },
+        {
+          "name": "chat_template.jinja",
+          "bytes": 2507
+        },
+        {
+          "name": "config.json",
+          "bytes": 1226
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 242
+        },
+        {
+          "name": "merges.txt",
+          "bytes": 1671853
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 1260367448
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 613
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 11422063
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 4712
+        },
+        {
+          "name": "vocab.json",
+          "bytes": 2776833
+        }
+      ],
+      "status": "uploaded",
+      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/10db9dd56bfa94d84c0789c880f8943a9d05208f",
+      "elapsed_seconds": 56.5,
+      "remote_file_count": 10
+    },
+    "r2_scalar_seed1": {
+      "local_path": "runs/confirmatory/r2_scalar_seed1/model",
+      "path_in_repo": "r2_scalar_seed1",
+      "file_count": 10,
+      "total_bytes": 1276248102,
+      "files": [
+        {
+          "name": "added_tokens.json",
+          "bytes": 605
+        },
+        {
+          "name": "chat_template.jinja",
+          "bytes": 2507
+        },
+        {
+          "name": "config.json",
+          "bytes": 1226
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 242
+        },
+        {
+          "name": "merges.txt",
+          "bytes": 1671853
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 1260367448
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 613
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 11422063
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 4712
+        },
+        {
+          "name": "vocab.json",
+          "bytes": 2776833
+        }
+      ],
+      "status": "uploaded",
+      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/b43150aa44d6e3feae0508a02a6b2ddb37bf823e",
+      "elapsed_seconds": 54.9,
+      "remote_file_count": 10
+    },
+    "r2_local_seed1": {
+      "local_path": "runs/confirmatory/r2_local_seed1/model",
+      "path_in_repo": "r2_local_seed1",
+      "file_count": 10,
+      "total_bytes": 1276248102,
+      "files": [
+        {
+          "name": "added_tokens.json",
+          "bytes": 605
+        },
+        {
+          "name": "chat_template.jinja",
+          "bytes": 2507
+        },
+        {
+          "name": "config.json",
+          "bytes": 1226
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 242
+        },
+        {
+          "name": "merges.txt",
+          "bytes": 1671853
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 1260367448
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 613
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 11422063
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 4712
+        },
+        {
+          "name": "vocab.json",
+          "bytes": 2776833
+        }
+      ],
+      "status": "uploaded",
+      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/39f818f60f7003f6c2bd2de72e5ba44bcdc5fc24",
+      "elapsed_seconds": 55.1,
+      "remote_file_count": 10
+    },
+    "r2_scalar_seed2": {
+      "local_path": "runs/confirmatory/r2_scalar_seed2/model",
+      "path_in_repo": "r2_scalar_seed2",
+      "file_count": 10,
+      "total_bytes": 1276248102,
+      "files": [
+        {
+          "name": "added_tokens.json",
+          "bytes": 605
+        },
+        {
+          "name": "chat_template.jinja",
+          "bytes": 2507
+        },
+        {
+          "name": "config.json",
+          "bytes": 1226
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 242
+        },
+        {
+          "name": "merges.txt",
+          "bytes": 1671853
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 1260367448
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 613
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 11422063
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 4712
+        },
+        {
+          "name": "vocab.json",
+          "bytes": 2776833
+        }
+      ],
+      "status": "uploaded",
+      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/ab61757ab0a87c462bc5821a9419f5a611de60a9",
+      "elapsed_seconds": 55.5,
+      "remote_file_count": 10
+    },
+    "r2_local_seed2": {
+      "local_path": "runs/confirmatory/r2_local_seed2/model",
+      "path_in_repo": "r2_local_seed2",
+      "file_count": 10,
+      "total_bytes": 1276248102,
+      "files": [
+        {
+          "name": "added_tokens.json",
+          "bytes": 605
+        },
+        {
+          "name": "chat_template.jinja",
+          "bytes": 2507
+        },
+        {
+          "name": "config.json",
+          "bytes": 1226
+        },
+        {
+          "name": "generation_config.json",
+          "bytes": 242
+        },
+        {
+          "name": "merges.txt",
+          "bytes": 1671853
+        },
+        {
+          "name": "model.safetensors",
+          "bytes": 1260367448
+        },
+        {
+          "name": "special_tokens_map.json",
+          "bytes": 613
+        },
+        {
+          "name": "tokenizer.json",
+          "bytes": 11422063
+        },
+        {
+          "name": "tokenizer_config.json",
+          "bytes": 4712
+        },
+        {
+          "name": "vocab.json",
+          "bytes": 2776833
+        }
+      ],
+      "status": "uploaded",
+      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/b47bf914ffbbeae9846e0e340ca29487ad69f8d5",
+      "elapsed_seconds": 55.7,
+      "remote_file_count": 10
+    }
+  },
+  "blocker": null,
+  "remote_file_count": 68,
+  "remote_files": [
+    {
+      "name": ".gitattributes",
+      "bytes": 1978
+    },
+    {
+      "name": "r0_seed0/chat_template.jinja",
+      "bytes": 2507
+    },
+    {
+      "name": "r0_seed0/config.json",
+      "bytes": 1226
+    },
+    {
+      "name": "r0_seed0/generation_config.json",
+      "bytes": 242
+    },
+    {
+      "name": "r0_seed0/model.safetensors",
+      "bytes": 1260367448
+    },
+    {
+      "name": "r0_seed0/special_tokens_map.json",
+      "bytes": 613
+    },
+    {
+      "name": "r0_seed0/tokenizer.json",
+      "bytes": 11422063
+    },
+    {
+      "name": "r0_seed0/tokenizer_config.json",
+      "bytes": 4712
+    },
+    {
+      "name": "r2_local_seed0/added_tokens.json",
+      "bytes": 605
+    },
+    {
+      "name": "r2_local_seed0/chat_template.jinja",
+      "bytes": 2507
+    },
+    {
+      "name": "r2_local_seed0/config.json",
+      "bytes": 1226
+    },
+    {
+      "name": "r2_local_seed0/generation_config.json",
+      "bytes": 242
+    },
+    {
+      "name": "r2_local_seed0/merges.txt",
+      "bytes": 1671853
+    },
+    {
+      "name": "r2_local_seed0/model.safetensors",
+      "bytes": 1260367448
+    },
+    {
+      "name": "r2_local_seed0/special_tokens_map.json",
+      "bytes": 613
+    },
+    {
+      "name": "r2_local_seed0/tokenizer.json",
+      "bytes": 11422063
+    },
+    {
+      "name": "r2_local_seed0/tokenizer_config.json",
+      "bytes": 4712
+    },
+    {
+      "name": "r2_local_seed0/vocab.json",
+      "bytes": 2776833
+    },
+    {
+      "name": "r2_local_seed1/added_tokens.json",
+      "bytes": 605
+    },
+    {
+      "name": "r2_local_seed1/chat_template.jinja",
+      "bytes": 2507
+    },
+    {
+      "name": "r2_local_seed1/config.json",
+      "bytes": 1226
+    },
+    {
+      "name": "r2_local_seed1/generation_config.json",
+      "bytes": 242
+    },
+    {
+      "name": "r2_local_seed1/merges.txt",
+      "bytes": 1671853
+    },
+    {
+      "name": "r2_local_seed1/model.safetensors",
+      "bytes": 1260367448
+    },
+    {
+      "name": "r2_local_seed1/special_tokens_map.json",
+      "bytes": 613
+    },
+    {
+      "name": "r2_local_seed1/tokenizer.json",
+      "bytes": 11422063
+    },
+    {
+      "name": "r2_local_seed1/tokenizer_config.json",
+      "bytes": 4712
+    },
+    {
+      "name": "r2_local_seed1/vocab.json",
+      "bytes": 2776833
+    },
+    {
+      "name": "r2_local_seed2/added_tokens.json",
+      "bytes": 605
+    },
+    {
+      "name": "r2_local_seed2/chat_template.jinja",
+      "bytes": 2507
+    },
+    {
+      "name": "r2_local_seed2/config.json",
+      "bytes": 1226
+    },
+    {
+      "name": "r2_local_seed2/generation_config.json",
+      "bytes": 242
+    },
+    {
+      "name": "r2_local_seed2/merges.txt",
+      "bytes": 1671853
+    },
+    {
+      "name": "r2_local_seed2/model.safetensors",
+      "bytes": 1260367448
+    },
+    {
+      "name": "r2_local_seed2/special_tokens_map.json",
+      "bytes": 613
+    },
+    {
+      "name": "r2_local_seed2/tokenizer.json",
+      "bytes": 11422063
+    },
+    {
+      "name": "r2_local_seed2/tokenizer_config.json",
+      "bytes": 4712
+    },
+    {
+      "name": "r2_local_seed2/vocab.json",
+      "bytes": 2776833
+    },
+    {
+      "name": "r2_scalar_seed0/added_tokens.json",
+      "bytes": 605
+    },
+    {
+      "name": "r2_scalar_seed0/chat_template.jinja",
+      "bytes": 2507
+    },
+    {
+      "name": "r2_scalar_seed0/config.json",
+      "bytes": 1226
+    },
+    {
+      "name": "r2_scalar_seed0/generation_config.json",
+      "bytes": 242
+    },
+    {
+      "name": "r2_scalar_seed0/merges.txt",
+      "bytes": 1671853
+    },
+    {
+      "name": "r2_scalar_seed0/model.safetensors",
+      "bytes": 1260367448
+    },
+    {
+      "name": "r2_scalar_seed0/special_tokens_map.json",
+      "bytes": 613
+    },
+    {
+      "name": "r2_scalar_seed0/tokenizer.json",
+      "bytes": 11422063
+    },
+    {
+      "name": "r2_scalar_seed0/tokenizer_config.json",
+      "bytes": 4712
+    },
+    {
+      "name": "r2_scalar_seed0/vocab.json",
+      "bytes": 2776833
+    },
+    {
+      "name": "r2_scalar_seed1/added_tokens.json",
+      "bytes": 605
+    },
+    {
+      "name": "r2_scalar_seed1/chat_template.jinja",
+      "bytes": 2507
+    },
+    {
+      "name": "r2_scalar_seed1/config.json",
+      "bytes": 1226
+    },
+    {
+      "name": "r2_scalar_seed1/generation_config.json",
+      "bytes": 242
+    },
+    {
+      "name": "r2_scalar_seed1/merges.txt",
+      "bytes": 1671853
+    },
+    {
+      "name": "r2_scalar_seed1/model.safetensors",
+      "bytes": 1260367448
+    },
+    {
+      "name": "r2_scalar_seed1/special_tokens_map.json",
+      "bytes": 613
+    },
+    {
+      "name": "r2_scalar_seed1/tokenizer.json",
+      "bytes": 11422063
+    },
+    {
+      "name": "r2_scalar_seed1/tokenizer_config.json",
+      "bytes": 4712
+    },
+    {
+      "name": "r2_scalar_seed1/vocab.json",
+      "bytes": 2776833
+    },
+    {
+      "name": "r2_scalar_seed2/added_tokens.json",
+      "bytes": 605
+    },
+    {
+      "name": "r2_scalar_seed2/chat_template.jinja",
+      "bytes": 2507
+    },
+    {
+      "name": "r2_scalar_seed2/config.json",
+      "bytes": 1226
+    },
+    {
+      "name": "r2_scalar_seed2/generation_config.json",
+      "bytes": 242
+    },
+    {
+      "name": "r2_scalar_seed2/merges.txt",
+      "bytes": 1671853
+    },
+    {
+      "name": "r2_scalar_seed2/model.safetensors",
+      "bytes": 1260367448
+    },
+    {
+      "name": "r2_scalar_seed2/special_tokens_map.json",
+      "bytes": 613
+    },
+    {
+      "name": "r2_scalar_seed2/tokenizer.json",
+      "bytes": 11422063
+    },
+    {
+      "name": "r2_scalar_seed2/tokenizer_config.json",
+      "bytes": 4712
+    },
+    {
+      "name": "r2_scalar_seed2/vocab.json",
+      "bytes": 2776833
+    }
+  ],
+  "finished_at": "2026-12-14T06:38:10.992511+00:00"
+}

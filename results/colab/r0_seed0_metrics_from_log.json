@@ -1,0 +1,85 @@
+{
+  "r0_seed0": {
+    "dev_u0": {
+      "split": "dev",
+      "update": 0,
+      "acc": 0.57,
+      "finished": 1.0,
+      "hard": 0.705
+    },
+    "dev_u20": {
+      "split": "dev",
+      "update": 20,
+      "acc": 0.6,
+      "finished": 1.0,
+      "hard": 0.715
+    },
+    "dev_u40": {
+      "split": "dev",
+      "update": 40,
+      "acc": 0.635,
+      "finished": 1.0,
+      "hard": 0.715
+    },
+    "dev_u60": {
+      "split": "dev",
+      "update": 60,
+      "acc": 0.65,
+      "finished": 1.0,
+      "hard": 0.725
+    },
+    "dev_u80": {
+      "split": "dev",
+      "update": 80,
+      "acc": 0.685,
+      "finished": 1.0,
+      "hard": 0.77
+    },
+    "dev_u100": {
+      "split": "dev",
+      "update": 100,
+      "acc": 0.67,
+      "finished": 1.0,
+      "hard": 0.74
+    },
+    "test_u100": {
+      "split": "test",
+      "update": 100,
+      "acc": 0.676,
+      "finished": 0.996,
+      "hard": 0.768
+    },
+    "challenge_u100": {
+      "split": "challenge",
+      "update": 100,
+      "acc": 0.205,
+      "finished": 0.525,
+      "hard": 0.775
+    }
+  },
+  "r0_final": {
+    "dev": {
+      "split": "dev",
+      "update": 100,
+      "acc": 0.67,
+      "finished": 1.0,
+      "hard": 0.74
+    },
+    "test": {
+      "split": "test",
+      "update": 100,
+      "acc": 0.676,
+      "finished": 0.996,
+      "hard": 0.768
+    },
+    "challenge": {
+      "split": "challenge",
+      "update": 100,
+      "acc": 0.205,
+      "finished": 0.525,
+      "hard": 0.775
+    }
+  },
+  "baseline_test": 0.602,
+  "note": "Full prediction files lost with VM; metrics recovered from keepalive stream. R2-scalar partial only."
+}

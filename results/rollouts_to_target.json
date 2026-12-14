@@ -1,0 +1,491 @@
+{
+  "source": "runs/confirmatory/*/log.jsonl development evals",
+  "dev_split_seed": 424242,
+  "eval_updates": [
+    0,
+    20,
+    40,
+    60,
+    80,
+    100
+  ],
+  "rollouts_per_update": 64,
+  "rollouts_per_update_note": "problems=8 and group=8 from confirmatory run configs; 100 updates give 6400 sampled training completions",
+  "targets": [
+    0.6,
+    0.65
+  ],
+  "definition": "First saved development evaluation, using the seed mean, at which mean development accuracy is at least the target. If a later evaluation falls back below the target, the first crossing is still reported. Per-seed first crossings use the same rule.",
+  "conditions": {
+    "R0": {
+      "dev_accuracy_by_update": {
+        "0": {
+          "seeds": [
+            0.57,
+            0.57,
+            0.57
+          ],
+          "mean": 0.57
+        },
+        "20": {
+          "seeds": [
+            0.6,
+            0.58,
+            0.58
+          ],
+          "mean": 0.5866666666666666
+        },
+        "40": {
+          "seeds": [
+            0.635,
+            0.6,
+            0.625
+          ],
+          "mean": 0.62
+        },
+        "60": {
+          "seeds": [
+            0.65,
+            0.56,
+            0.645
+          ],
+          "mean": 0.6183333333333333
+        },
+        "80": {
+          "seeds": [
+            0.685,
+            0.625,
+            0.65
+          ],
+          "mean": 0.6533333333333333
+        },
+        "100": {
+          "seeds": [
+            0.67,
+            0.625,
+            0.645
+          ],
+          "mean": 0.6466666666666666
+        }
+      },
+      "targets": {
+        "0.6": {
+          "mean": {
+            "first_update": 40,
+            "rollouts": 2560,
+            "reached": true,
+            "mean_dev_at_first": 0.62
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 20,
+              "rollouts": 1280,
+              "reached": true,
+              "dev_at_first": 0.6
+            },
+            {
+              "seed": 1,
+              "first_update": 40,
+              "rollouts": 2560,
+              "reached": true,
+              "dev_at_first": 0.6
+            },
+            {
+              "seed": 2,
+              "first_update": 40,
+              "rollouts": 2560,
+              "reached": true,
+              "dev_at_first": 0.625
+            }
+          ]
+        },
+        "0.65": {
+          "mean": {
+            "first_update": 80,
+            "rollouts": 5120,
+            "reached": true,
+            "mean_dev_at_first": 0.6533333333333333
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 60,
+              "rollouts": 3840,
+              "reached": true,
+              "dev_at_first": 0.65
+            },
+            {
+              "seed": 1,
+              "first_update": null,
+              "rollouts": null,
+              "reached": false,
+              "dev_at_first": null
+            },
+            {
+              "seed": 2,
+              "first_update": 80,
+              "rollouts": 5120,
+              "reached": true,
+              "dev_at_first": 0.65
+            }
+          ]
+        }
+      }
+    },
+    "R2_scalar": {
+      "dev_accuracy_by_update": {
+        "0": {
+          "seeds": [
+            0.57,
+            0.57,
+            0.57
+          ],
+          "mean": 0.57
+        },
+        "20": {
+          "seeds": [
+            0.555,
+            0.58,
+            0.6
+          ],
+          "mean": 0.5783333333333333
+        },
+        "40": {
+          "seeds": [
+            0.61,
+            0.615,
+            0.645
+          ],
+          "mean": 0.6233333333333334
+        },
+        "60": {
+          "seeds": [
+            0.64,
+            0.63,
+            0.62
+          ],
+          "mean": 0.63
+        },
+        "80": {
+          "seeds": [
+            0.645,
+            0.655,
+            0.635
+          ],
+          "mean": 0.645
+        },
+        "100": {
+          "seeds": [
+            0.66,
+            0.615,
+            0.615
+          ],
+          "mean": 0.63
+        }
+      },
+      "targets": {
+        "0.6": {
+          "mean": {
+            "first_update": 40,
+            "rollouts": 2560,
+            "reached": true,
+            "mean_dev_at_first": 0.6233333333333334
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 40,
+              "rollouts": 2560,
+              "reached": true,
+              "dev_at_first": 0.61
+            },
+            {
+              "seed": 1,
+              "first_update": 40,
+              "rollouts": 2560,
+              "reached": true,
+              "dev_at_first": 0.615
+            },
+            {
+              "seed": 2,
+              "first_update": 20,
+              "rollouts": 1280,
+              "reached": true,
+              "dev_at_first": 0.6
+            }
+          ]
+        },
+        "0.65": {
+          "mean": {
+            "first_update": null,
+            "rollouts": null,
+            "reached": false,
+            "mean_dev_at_first": null
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 100,
+              "rollouts": 6400,
+              "reached": true,
+              "dev_at_first": 0.66
+            },
+            {
+              "seed": 1,
+              "first_update": 80,
+              "rollouts": 5120,
+              "reached": true,
+              "dev_at_first": 0.655
+            },
+            {
+              "seed": 2,
+              "first_update": null,
+              "rollouts": null,
+              "reached": false,
+              "dev_at_first": null
+            }
+          ]
+        }
+      }
+    },
+    "R2_local": {
+      "dev_accuracy_by_update": {
+        "0": {
+          "seeds": [
+            0.57,
+            0.57,
+            0.57
+          ],
+          "mean": 0.57
+        },
+        "20": {
+          "seeds": [
+            0.555,
+            0.565,
+            0.61
+          ],
+          "mean": 0.5766666666666667
+        },
+        "40": {
+          "seeds": [
+            0.615,
+            0.585,
+            0.58
+          ],
+          "mean": 0.5933333333333333
+        },
+        "60": {
+          "seeds": [
+            0.635,
+            0.61,
+            0.635
+          ],
+          "mean": 0.6266666666666667
+        },
+        "80": {
+          "seeds": [
+            0.665,
+            0.62,
+            0.66
+          ],
+          "mean": 0.6483333333333334
+        },
+        "100": {
+          "seeds": [
+            0.665,
+            0.63,
+            0.66
+          ],
+          "mean": 0.6516666666666667
+        }
+      },
+      "targets": {
+        "0.6": {
+          "mean": {
+            "first_update": 60,
+            "rollouts": 3840,
+            "reached": true,
+            "mean_dev_at_first": 0.6266666666666667
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 40,
+              "rollouts": 2560,
+              "reached": true,
+              "dev_at_first": 0.615
+            },
+            {
+              "seed": 1,
+              "first_update": 60,
+              "rollouts": 3840,
+              "reached": true,
+              "dev_at_first": 0.61
+            },
+            {
+              "seed": 2,
+              "first_update": 20,
+              "rollouts": 1280,
+              "reached": true,
+              "dev_at_first": 0.61
+            }
+          ]
+        },
+        "0.65": {
+          "mean": {
+            "first_update": 100,
+            "rollouts": 6400,
+            "reached": true,
+            "mean_dev_at_first": 0.6516666666666667
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 80,
+              "rollouts": 5120,
+              "reached": true,
+              "dev_at_first": 0.665
+            },
+            {
+              "seed": 1,
+              "first_update": null,
+              "rollouts": null,
+              "reached": false,
+              "dev_at_first": null
+            },
+            {
+              "seed": 2,
+              "first_update": 80,
+              "rollouts": 5120,
+              "reached": true,
+              "dev_at_first": 0.66
+            }
+          ]
+        }
+      }
+    },
+    "R3_local": {
+      "dev_accuracy_by_update": {
+        "0": {
+          "seeds": [
+            0.57,
+            0.57,
+            0.57
+          ],
+          "mean": 0.57
+        },
+        "20": {
+          "seeds": [
+            0.545,
+            0.58,
+            0.58
+          ],
+          "mean": 0.5683333333333334
+        },
+        "40": {
+          "seeds": [
+            0.605,
+            0.57,
+            0.64
+          ],
+          "mean": 0.605
+        },
+        "60": {
+          "seeds": [
+            0.65,
+            0.615,
+            0.615
+          ],
+          "mean": 0.6266666666666667
+        },
+        "80": {
+          "seeds": [
+            0.675,
+            0.595,
+            0.65
+          ],
+          "mean": 0.64
+        },
+        "100": {
+          "seeds": [
+            0.675,
+            0.64,
+            0.655
+          ],
+          "mean": 0.6566666666666666
+        }
+      },
+      "targets": {
+        "0.6": {
+          "mean": {
+            "first_update": 40,
+            "rollouts": 2560,
+            "reached": true,
+            "mean_dev_at_first": 0.605
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 40,
+              "rollouts": 2560,
+              "reached": true,
+              "dev_at_first": 0.605
+            },
+            {
+              "seed": 1,
+              "first_update": 60,
+              "rollouts": 3840,
+              "reached": true,
+              "dev_at_first": 0.615
+            },
+            {
+              "seed": 2,
+              "first_update": 40,
+              "rollouts": 2560,
+              "reached": true,
+              "dev_at_first": 0.64
+            }
+          ]
+        },
+        "0.65": {
+          "mean": {
+            "first_update": 100,
+            "rollouts": 6400,
+            "reached": true,
+            "mean_dev_at_first": 0.6566666666666666
+          },
+          "seeds": [
+            {
+              "seed": 0,
+              "first_update": 60,
+              "rollouts": 3840,
+              "reached": true,
+              "dev_at_first": 0.65
+            },
+            {
+              "seed": 1,
+              "first_update": null,
+              "rollouts": null,
+              "reached": false,
+              "dev_at_first": null
+            },
+            {
+              "seed": 2,
+              "first_update": 80,
+              "rollouts": 5120,
+              "reached": true,
+              "dev_at_first": 0.65
+            }
+          ]
+        }
+      }
+    }
+  },
+  "warmup": {
+    "dev_accuracy": 0.57,
+    "reaches_0.60": false,
+    "reaches_0.65": false,
+    "note": "Warm-up is evaluated at update 0 only and does not train with GRPO."
+  }
+}

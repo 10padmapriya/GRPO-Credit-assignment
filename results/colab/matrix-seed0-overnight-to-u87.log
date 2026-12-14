@@ -1,0 +1,920 @@
+---
+pid: 28314
+cwd: "/Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment"
+command: "cat <<'PY' | $HOME/.local/bin/colab exec -s grpo-nlp --timeout 43200\nimport pathlib, tarfile, subprocess, sys, shutil, hashlib, os, time\nroot = pathlib.Path('/content/GRPO-Credit-assignment')\nroot.mkdir(exist_ok=True)\nwith tarfile.open('/content/colab-source.tar') as tf:\n    tf.extractall(root, filter='data')\n(root/'data/warmup').mkdir(parents=True, exist_ok=True)\nshutil.copy2('/content/self.jsonl', root/'data/warmup/self.jsonl')\nparts=sorted(pathlib.Path('/content').glob('part-*'))\nassert len(parts)==24, len(parts)\ntar_path=pathlib.Path('/content/warmup-self-colab-800.tar')\nif not tar_path.exists() or tar_path.stat().st_size < 900_000_000:\n    with tar_path.open('wb') as w:\n        for p in parts: w.write(p.read_bytes())\nckpt_parent=root/'checkpoints'; ckpt_parent.mkdir(parents=True, exist_ok=True)\nckpt=ckpt_parent/'warmup-self-colab-800'\nif not (ckpt/'model.safetensors').exists():\n    with tarfile.open(tar_path) as tf:\n        tf.extractall(ckpt_parent, filter='data')\nh=hashlib.sha256()\nwith (ckpt/'model.safetensors').open('rb') as f:\n    for chunk in iter(lambda: f.read(8*1024*1024), b''): h.update(chunk)\nassert h.hexdigest()=='a5b07e577f549c3b87b3e22a73fdaa669f6ba45790d1d03b3c639a1d1898bf1c'\nprint('CHECKPOINT_OK', flush=True)\nsubprocess.check_call([sys.executable,'-m','pip','install','-q','transformers==4.57.3','datasets==4.2.0','accelerate==1.10.1','pytest==8.4.2','matplotlib==3.10.7','trl==0.24.0'])\nsubprocess.check_call([sys.executable,'-m','pip','install','-q','--no-deps','-e',str(root)])\nimport torch\nprint('READY', torch.cuda.get_device_name(0), flush=True)\nlog=open(root/'matrix-seed0.log','w',buffering=1)\ncmd=[sys.executable,'-u','scripts/run_matrix.py','--seeds','0','--model','checkpoints/warmup-self-colab-800','--device','cuda','--out','runs/confirmatory','--skip-existing','--execute']\np=subprocess.Popen(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)\n(root/'matrix-seed0.pid').write_text(str(p.pid))\nprint('STARTED', p.pid, flush=True)\n# Keep the Colab kernel busy so the runtime is not reclaimed as idle.\nhb=root/'keepalive.log'\nwhile p.poll() is None:\n    msg=f'keepalive {time.strftime(\"%Y-%m-%d %H:%M:%S\")} matrix_pid={p.pid}\\n'\n    hb.write_text(msg)\n    print(msg, end='', flush=True)\n    # also snapshot last lines of training log\n    try:\n        print((root/'matrix-seed0.log').read_text()[-400:], flush=True)\n    except Exception as e:\n        print('log_read_error', e, flush=True)\n    time.sleep(120)\nprint('MATRIX_EXIT', p.returncode, flush=True)\nprint((root/'matrix-seed0.log').read_text()[-2000:], flush=True)\nPY"
+title: "Start matrix with kernel keepalive"
+status: failed   
+started_at: 2026-12-11T07:35:10.290Z
+running_for_ms: 14279602 
+---
+CHECKPOINT_OK
+READY Tesla T4
+STARTED 1741
+keepalive 2026-12-11 07:35:55 matrix_pid=1741
+
+keepalive 2026-12-11 07:37:55 matrix_pid=1741
+wing instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796974570.960175    1742 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+trainable params 119M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (68.0s)
+
+keepalive 2026-12-11 07:39:55 matrix_pid=1741
+called are written to STDERR
+I0000 00:00:1796974570.960175    1742 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+trainable params 119M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (68.0s)
+u  1 reward 0.547 acc 0.547 fin 1.00 useful 0.25 gn 1.67 clip 0.00 (17.8s gen, 64.5s)
+u  2 reward 0.312 acc 0.312 fin 1.00 useful 0.38 gn 0.25 clip 0.00 (18.3s gen, 67.7s)
+
+keepalive 2026-12-11 07:41:55 matrix_pid=1741
+Could not find cuda drivers on your machine, GPU will not be used.
+trainable params 119M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (68.0s)
+u  1 reward 0.547 acc 0.547 fin 1.00 useful 0.25 gn 1.67 clip 0.00 (17.8s gen, 64.5s)
+u  2 reward 0.312 acc 0.312 fin 1.00 useful 0.38 gn 0.25 clip 0.00 (18.3s gen, 67.7s)
+u  3 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.24 clip 0.00 (18.9s gen, 68.7s)
+
+keepalive 2026-12-11 07:43:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 1.67 clip 0.00 (17.8s gen, 64.5s)
+u  2 reward 0.312 acc 0.312 fin 1.00 useful 0.38 gn 0.25 clip 0.00 (18.3s gen, 67.7s)
+u  3 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.24 clip 0.00 (18.9s gen, 68.7s)
+u  4 reward 0.312 acc 0.312 fin 1.00 useful 0.62 gn 0.53 clip 0.00 (19.3s gen, 69.2s)
+u  5 reward 0.312 acc 0.312 fin 1.00 useful 0.25 gn 0.38 clip 0.00 (18.5s gen, 68.3s)
+
+keepalive 2026-12-11 07:45:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.24 clip 0.00 (18.9s gen, 68.7s)
+u  4 reward 0.312 acc 0.312 fin 1.00 useful 0.62 gn 0.53 clip 0.00 (19.3s gen, 69.2s)
+u  5 reward 0.312 acc 0.312 fin 1.00 useful 0.25 gn 0.38 clip 0.00 (18.5s gen, 68.3s)
+u  6 reward 0.547 acc 0.547 fin 1.00 useful 0.62 gn 0.78 clip 0.00 (18.1s gen, 67.3s)
+u  7 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.51 clip 0.00 (17.5s gen, 65.7s)
+
+keepalive 2026-12-11 07:47:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.38 clip 0.00 (18.5s gen, 68.3s)
+u  6 reward 0.547 acc 0.547 fin 1.00 useful 0.62 gn 0.78 clip 0.00 (18.1s gen, 67.3s)
+u  7 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.51 clip 0.00 (17.5s gen, 65.7s)
+u  8 reward 0.812 acc 0.812 fin 1.00 useful 0.25 gn 0.49 clip 0.00 (17.8s gen, 66.7s)
+u  9 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.45 clip 0.00 (18.9s gen, 68.6s)
+
+keepalive 2026-12-11 07:49:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.51 clip 0.00 (17.5s gen, 65.7s)
+u  8 reward 0.812 acc 0.812 fin 1.00 useful 0.25 gn 0.49 clip 0.00 (17.8s gen, 66.7s)
+u  9 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.45 clip 0.00 (18.9s gen, 68.6s)
+u 10 reward 0.625 acc 0.625 fin 1.00 useful 0.38 gn 0.64 clip 0.00 (18.7s gen, 68.1s)
+u 11 reward 0.516 acc 0.516 fin 1.00 useful 0.50 gn 0.75 clip 0.00 (18.5s gen, 67.7s)
+
+keepalive 2026-12-11 07:51:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.49 clip 0.00 (17.8s gen, 66.7s)
+u  9 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.45 clip 0.00 (18.9s gen, 68.6s)
+u 10 reward 0.625 acc 0.625 fin 1.00 useful 0.38 gn 0.64 clip 0.00 (18.7s gen, 68.1s)
+u 11 reward 0.516 acc 0.516 fin 1.00 useful 0.50 gn 0.75 clip 0.00 (18.5s gen, 67.7s)
+u 12 reward 0.438 acc 0.438 fin 1.00 useful 0.50 gn 0.87 clip 0.00 (18.0s gen, 67.3s)
+
+keepalive 2026-12-11 07:53:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.64 clip 0.00 (18.7s gen, 68.1s)
+u 11 reward 0.516 acc 0.516 fin 1.00 useful 0.50 gn 0.75 clip 0.00 (18.5s gen, 67.7s)
+u 12 reward 0.438 acc 0.438 fin 1.00 useful 0.50 gn 0.87 clip 0.00 (18.0s gen, 67.3s)
+u 13 reward 0.438 acc 0.438 fin 1.00 useful 0.38 gn 1.25 clip 0.00 (20.0s gen, 71.1s)
+u 14 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.44 clip 0.00 (18.8s gen, 68.4s)
+
+keepalive 2026-12-11 07:55:55 matrix_pid=1741
+n 1.00 useful 0.50 gn 0.87 clip 0.00 (18.0s gen, 67.3s)
+u 13 reward 0.438 acc 0.438 fin 1.00 useful 0.38 gn 1.25 clip 0.00 (20.0s gen, 71.1s)
+u 14 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.44 clip 0.00 (18.8s gen, 68.4s)
+u 15 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 0.65 clip 0.00 (18.4s gen, 67.9s)
+u 16 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (17.5s gen, 65.7s)
+
+keepalive 2026-12-11 07:57:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.44 clip 0.00 (18.8s gen, 68.4s)
+u 15 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 0.65 clip 0.00 (18.4s gen, 67.9s)
+u 16 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (17.5s gen, 65.7s)
+u 17 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (18.0s gen, 67.2s)
+u 18 reward 0.547 acc 0.547 fin 1.00 useful 0.25 gn 0.36 clip 0.00 (18.3s gen, 67.8s)
+
+keepalive 2026-12-11 07:59:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.65 clip 0.00 (18.4s gen, 67.9s)
+u 16 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (17.5s gen, 65.7s)
+u 17 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (18.0s gen, 67.2s)
+u 18 reward 0.547 acc 0.547 fin 1.00 useful 0.25 gn 0.36 clip 0.00 (18.3s gen, 67.8s)
+u 19 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.50 clip 0.00 (18.3s gen, 67.7s)
+
+keepalive 2026-12-11 08:01:55 matrix_pid=1741
+)
+u 17 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (18.0s gen, 67.2s)
+u 18 reward 0.547 acc 0.547 fin 1.00 useful 0.25 gn 0.36 clip 0.00 (18.3s gen, 67.8s)
+u 19 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.50 clip 0.00 (18.3s gen, 67.7s)
+u 20 reward 0.562 acc 0.562 fin 1.00 useful 0.25 gn 1.77 clip 0.00 (17.6s gen, 66.1s)
+[dev u20] acc 0.600 finished 1.000 hard 0.715 (67.1s)
+
+keepalive 2026-12-11 08:03:55 matrix_pid=1741
+)
+u 19 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.50 clip 0.00 (18.3s gen, 67.7s)
+u 20 reward 0.562 acc 0.562 fin 1.00 useful 0.25 gn 1.77 clip 0.00 (17.6s gen, 66.1s)
+[dev u20] acc 0.600 finished 1.000 hard 0.715 (67.1s)
+u 21 reward 0.281 acc 0.281 fin 1.00 useful 0.38 gn 0.80 clip 0.00 (17.3s gen, 65.3s)
+u 22 reward 0.719 acc 0.719 fin 1.00 useful 0.38 gn 0.62 clip 0.00 (18.0s gen, 67.4s)
+
+keepalive 2026-12-11 08:05:55 matrix_pid=1741
+)
+[dev u20] acc 0.600 finished 1.000 hard 0.715 (67.1s)
+u 21 reward 0.281 acc 0.281 fin 1.00 useful 0.38 gn 0.80 clip 0.00 (17.3s gen, 65.3s)
+u 22 reward 0.719 acc 0.719 fin 1.00 useful 0.38 gn 0.62 clip 0.00 (18.0s gen, 67.4s)
+u 23 reward 0.562 acc 0.562 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (17.8s gen, 66.1s)
+u 24 reward 0.531 acc 0.531 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.0s gen, 67.4s)
+
+keepalive 2026-12-11 08:07:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.80 clip 0.00 (17.3s gen, 65.3s)
+u 22 reward 0.719 acc 0.719 fin 1.00 useful 0.38 gn 0.62 clip 0.00 (18.0s gen, 67.4s)
+u 23 reward 0.562 acc 0.562 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (17.8s gen, 66.1s)
+u 24 reward 0.531 acc 0.531 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.0s gen, 67.4s)
+u 25 reward 0.406 acc 0.406 fin 1.00 useful 0.38 gn 0.42 clip 0.00 (18.8s gen, 68.7s)
+
+keepalive 2026-12-11 08:09:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.45 clip 0.00 (17.8s gen, 66.1s)
+u 24 reward 0.531 acc 0.531 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.0s gen, 67.4s)
+u 25 reward 0.406 acc 0.406 fin 1.00 useful 0.38 gn 0.42 clip 0.00 (18.8s gen, 68.7s)
+u 26 reward 0.812 acc 0.812 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.1s gen, 67.2s)
+u 27 reward 0.688 acc 0.688 fin 1.00 useful 0.62 gn 1.56 clip 0.00 (19.3s gen, 69.0s)
+
+keepalive 2026-12-11 08:11:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.42 clip 0.00 (18.8s gen, 68.7s)
+u 26 reward 0.812 acc 0.812 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.1s gen, 67.2s)
+u 27 reward 0.688 acc 0.688 fin 1.00 useful 0.62 gn 1.56 clip 0.00 (19.3s gen, 69.0s)
+u 28 reward 0.781 acc 0.781 fin 1.00 useful 0.25 gn 0.44 clip 0.00 (19.9s gen, 70.9s)
+u 29 reward 0.750 acc 0.750 fin 1.00 useful 0.50 gn 0.74 clip 0.00 (18.4s gen, 67.4s)
+
+keepalive 2026-12-11 08:13:55 matrix_pid=1741
+n 1.00 useful 0.62 gn 1.56 clip 0.00 (19.3s gen, 69.0s)
+u 28 reward 0.781 acc 0.781 fin 1.00 useful 0.25 gn 0.44 clip 0.00 (19.9s gen, 70.9s)
+u 29 reward 0.750 acc 0.750 fin 1.00 useful 0.50 gn 0.74 clip 0.00 (18.4s gen, 67.4s)
+u 30 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.63 clip 0.00 (19.0s gen, 68.5s)
+u 31 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.66 clip 0.00 (18.0s gen, 67.4s)
+
+keepalive 2026-12-11 08:15:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.44 clip 0.00 (19.9s gen, 70.9s)
+u 29 reward 0.750 acc 0.750 fin 1.00 useful 0.50 gn 0.74 clip 0.00 (18.4s gen, 67.4s)
+u 30 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.63 clip 0.00 (19.0s gen, 68.5s)
+u 31 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.66 clip 0.00 (18.0s gen, 67.4s)
+u 32 reward 0.469 acc 0.469 fin 1.00 useful 0.38 gn 0.40 clip 0.00 (18.6s gen, 68.2s)
+
+keepalive 2026-12-11 08:17:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.63 clip 0.00 (19.0s gen, 68.5s)
+u 31 reward 0.375 acc 0.375 fin 1.00 useful 0.38 gn 0.66 clip 0.00 (18.0s gen, 67.4s)
+u 32 reward 0.469 acc 0.469 fin 1.00 useful 0.38 gn 0.40 clip 0.00 (18.6s gen, 68.2s)
+u 33 reward 0.562 acc 0.562 fin 1.00 useful 0.38 gn 0.55 clip 0.00 (17.5s gen, 66.1s)
+u 34 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 1.95 clip 0.00 (17.6s gen, 66.0s)
+
+keepalive 2026-12-11 08:19:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.40 clip 0.00 (18.6s gen, 68.2s)
+u 33 reward 0.562 acc 0.562 fin 1.00 useful 0.38 gn 0.55 clip 0.00 (17.5s gen, 66.1s)
+u 34 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 1.95 clip 0.00 (17.6s gen, 66.0s)
+u 35 reward 0.469 acc 0.469 fin 1.00 useful 0.50 gn 0.49 clip 0.00 (18.3s gen, 67.7s)
+u 36 reward 0.516 acc 0.516 fin 1.00 useful 0.25 gn 0.50 clip 0.00 (18.7s gen, 68.1s)
+
+keepalive 2026-12-11 08:21:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 1.95 clip 0.00 (17.6s gen, 66.0s)
+u 35 reward 0.469 acc 0.469 fin 1.00 useful 0.50 gn 0.49 clip 0.00 (18.3s gen, 67.7s)
+u 36 reward 0.516 acc 0.516 fin 1.00 useful 0.25 gn 0.50 clip 0.00 (18.7s gen, 68.1s)
+u 37 reward 0.328 acc 0.328 fin 1.00 useful 0.62 gn 0.60 clip 0.00 (17.7s gen, 66.2s)
+u 38 reward 0.438 acc 0.438 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (18.2s gen, 67.8s)
+
+keepalive 2026-12-11 08:23:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.50 clip 0.00 (18.7s gen, 68.1s)
+u 37 reward 0.328 acc 0.328 fin 1.00 useful 0.62 gn 0.60 clip 0.00 (17.7s gen, 66.2s)
+u 38 reward 0.438 acc 0.438 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (18.2s gen, 67.8s)
+u 39 reward 0.609 acc 0.609 fin 1.00 useful 0.50 gn 0.56 clip 0.00 (18.8s gen, 68.3s)
+u 40 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.11 clip 0.00 (18.3s gen, 67.4s)
+
+keepalive 2026-12-11 08:25:55 matrix_pid=1741
+)
+u 37 reward 0.328 acc 0.328 fin 1.00 useful 0.62 gn 0.60 clip 0.00 (17.7s gen, 66.2s)
+u 38 reward 0.438 acc 0.438 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (18.2s gen, 67.8s)
+u 39 reward 0.609 acc 0.609 fin 1.00 useful 0.50 gn 0.56 clip 0.00 (18.8s gen, 68.3s)
+u 40 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.11 clip 0.00 (18.3s gen, 67.4s)
+[dev u40] acc 0.635 finished 1.000 hard 0.715 (67.6s)
+
+keepalive 2026-12-11 08:27:55 matrix_pid=1741
+)
+u 39 reward 0.609 acc 0.609 fin 1.00 useful 0.50 gn 0.56 clip 0.00 (18.8s gen, 68.3s)
+u 40 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.11 clip 0.00 (18.3s gen, 67.4s)
+[dev u40] acc 0.635 finished 1.000 hard 0.715 (67.6s)
+u 41 reward 0.500 acc 0.500 fin 1.00 useful 0.00 gn 0.01 clip 0.00 (18.1s gen, 67.0s)
+u 42 reward 0.672 acc 0.672 fin 1.00 useful 0.38 gn 0.70 clip 0.00 (18.0s gen, 67.4s)
+
+keepalive 2026-12-11 08:29:55 matrix_pid=1741
+)
+[dev u40] acc 0.635 finished 1.000 hard 0.715 (67.6s)
+u 41 reward 0.500 acc 0.500 fin 1.00 useful 0.00 gn 0.01 clip 0.00 (18.1s gen, 67.0s)
+u 42 reward 0.672 acc 0.672 fin 1.00 useful 0.38 gn 0.70 clip 0.00 (18.0s gen, 67.4s)
+u 43 reward 0.203 acc 0.203 fin 1.00 useful 0.25 gn 0.65 clip 0.00 (18.9s gen, 68.2s)
+u 44 reward 0.375 acc 0.375 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (18.3s gen, 67.6s)
+
+keepalive 2026-12-11 08:31:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.70 clip 0.00 (18.0s gen, 67.4s)
+u 43 reward 0.203 acc 0.203 fin 1.00 useful 0.25 gn 0.65 clip 0.00 (18.9s gen, 68.2s)
+u 44 reward 0.375 acc 0.375 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (18.3s gen, 67.6s)
+u 45 reward 0.719 acc 0.719 fin 1.00 useful 0.12 gn 0.31 clip 0.00 (17.6s gen, 66.2s)
+u 46 reward 0.641 acc 0.641 fin 1.00 useful 0.12 gn 0.17 clip 0.00 (18.0s gen, 67.1s)
+
+keepalive 2026-12-11 08:33:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.65 clip 0.00 (18.9s gen, 68.2s)
+u 44 reward 0.375 acc 0.375 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (18.3s gen, 67.6s)
+u 45 reward 0.719 acc 0.719 fin 1.00 useful 0.12 gn 0.31 clip 0.00 (17.6s gen, 66.2s)
+u 46 reward 0.641 acc 0.641 fin 1.00 useful 0.12 gn 0.17 clip 0.00 (18.0s gen, 67.1s)
+u 47 reward 0.469 acc 0.469 fin 1.00 useful 0.25 gn 0.79 clip 0.00 (18.1s gen, 67.4s)
+
+keepalive 2026-12-11 08:35:55 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.31 clip 0.00 (17.6s gen, 66.2s)
+u 46 reward 0.641 acc 0.641 fin 1.00 useful 0.12 gn 0.17 clip 0.00 (18.0s gen, 67.1s)
+u 47 reward 0.469 acc 0.469 fin 1.00 useful 0.25 gn 0.79 clip 0.00 (18.1s gen, 67.4s)
+u 48 reward 0.578 acc 0.578 fin 1.00 useful 0.38 gn 1.37 clip 0.00 (18.4s gen, 67.9s)
+u 49 reward 0.594 acc 0.594 fin 1.00 useful 0.62 gn 0.80 clip 0.00 (18.0s gen, 67.5s)
+
+keepalive 2026-12-11 08:37:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.79 clip 0.00 (18.1s gen, 67.4s)
+u 48 reward 0.578 acc 0.578 fin 1.00 useful 0.38 gn 1.37 clip 0.00 (18.4s gen, 67.9s)
+u 49 reward 0.594 acc 0.594 fin 1.00 useful 0.62 gn 0.80 clip 0.00 (18.0s gen, 67.5s)
+u 50 reward 0.531 acc 0.531 fin 1.00 useful 0.12 gn 0.25 clip 0.00 (19.0s gen, 68.7s)
+u 51 reward 0.188 acc 0.188 fin 1.00 useful 0.12 gn 1.30 clip 0.00 (18.9s gen, 68.7s)
+
+keepalive 2026-12-11 08:39:55 matrix_pid=1741
+n 1.00 useful 0.62 gn 0.80 clip 0.00 (18.0s gen, 67.5s)
+u 50 reward 0.531 acc 0.531 fin 1.00 useful 0.12 gn 0.25 clip 0.00 (19.0s gen, 68.7s)
+u 51 reward 0.188 acc 0.188 fin 1.00 useful 0.12 gn 1.30 clip 0.00 (18.9s gen, 68.7s)
+u 52 reward 0.984 acc 0.984 fin 1.00 useful 0.12 gn 0.58 clip 0.00 (18.6s gen, 67.7s)
+u 53 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.88 clip 0.00 (18.0s gen, 67.0s)
+
+keepalive 2026-12-11 08:41:55 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.25 clip 0.00 (19.0s gen, 68.7s)
+u 51 reward 0.188 acc 0.188 fin 1.00 useful 0.12 gn 1.30 clip 0.00 (18.9s gen, 68.7s)
+u 52 reward 0.984 acc 0.984 fin 1.00 useful 0.12 gn 0.58 clip 0.00 (18.6s gen, 67.7s)
+u 53 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.88 clip 0.00 (18.0s gen, 67.0s)
+u 54 reward 0.375 acc 0.375 fin 1.00 useful 0.75 gn 1.07 clip 0.00 (18.3s gen, 67.4s)
+
+keepalive 2026-12-11 08:43:55 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.58 clip 0.00 (18.6s gen, 67.7s)
+u 53 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.88 clip 0.00 (18.0s gen, 67.0s)
+u 54 reward 0.375 acc 0.375 fin 1.00 useful 0.75 gn 1.07 clip 0.00 (18.3s gen, 67.4s)
+u 55 reward 0.656 acc 0.656 fin 1.00 useful 0.12 gn 0.65 clip 0.00 (18.6s gen, 68.1s)
+u 56 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.39 clip 0.00 (18.1s gen, 67.3s)
+
+keepalive 2026-12-11 08:45:55 matrix_pid=1741
+n 1.00 useful 0.75 gn 1.07 clip 0.00 (18.3s gen, 67.4s)
+u 55 reward 0.656 acc 0.656 fin 1.00 useful 0.12 gn 0.65 clip 0.00 (18.6s gen, 68.1s)
+u 56 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.39 clip 0.00 (18.1s gen, 67.3s)
+u 57 reward 0.609 acc 0.609 fin 1.00 useful 0.25 gn 0.55 clip 0.00 (18.2s gen, 67.2s)
+u 58 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.78 clip 0.00 (17.8s gen, 66.4s)
+
+keepalive 2026-12-11 08:47:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.39 clip 0.00 (18.1s gen, 67.3s)
+u 57 reward 0.609 acc 0.609 fin 1.00 useful 0.25 gn 0.55 clip 0.00 (18.2s gen, 67.2s)
+u 58 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.78 clip 0.00 (17.8s gen, 66.4s)
+u 59 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (17.5s gen, 66.0s)
+u 60 reward 0.453 acc 0.453 fin 1.00 useful 0.25 gn 0.43 clip 0.00 (18.4s gen, 67.9s)
+
+keepalive 2026-12-11 08:49:55 matrix_pid=1741
+)
+u 58 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.78 clip 0.00 (17.8s gen, 66.4s)
+u 59 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (17.5s gen, 66.0s)
+u 60 reward 0.453 acc 0.453 fin 1.00 useful 0.25 gn 0.43 clip 0.00 (18.4s gen, 67.9s)
+[dev u60] acc 0.650 finished 1.000 hard 0.725 (67.4s)
+u 61 reward 0.422 acc 0.422 fin 1.00 useful 0.12 gn 0.24 clip 0.00 (18.6s gen, 68.0s)
+
+keepalive 2026-12-11 08:51:55 matrix_pid=1741
+)
+u 59 reward 0.594 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (17.5s gen, 66.0s)
+u 60 reward 0.453 acc 0.453 fin 1.00 useful 0.25 gn 0.43 clip 0.00 (18.4s gen, 67.9s)
+[dev u60] acc 0.650 finished 1.000 hard 0.725 (67.4s)
+u 61 reward 0.422 acc 0.422 fin 1.00 useful 0.12 gn 0.24 clip 0.00 (18.6s gen, 68.0s)
+u 62 reward 0.516 acc 0.516 fin 1.00 useful 0.25 gn 0.56 clip 0.00 (17.2s gen, 65.2s)
+
+keepalive 2026-12-11 08:53:55 matrix_pid=1741
+)
+[dev u60] acc 0.650 finished 1.000 hard 0.725 (67.4s)
+u 61 reward 0.422 acc 0.422 fin 1.00 useful 0.12 gn 0.24 clip 0.00 (18.6s gen, 68.0s)
+u 62 reward 0.516 acc 0.516 fin 1.00 useful 0.25 gn 0.56 clip 0.00 (17.2s gen, 65.2s)
+u 63 reward 0.578 acc 0.578 fin 1.00 useful 0.38 gn 0.77 clip 0.00 (17.7s gen, 66.8s)
+u 64 reward 0.719 acc 0.719 fin 1.00 useful 0.25 gn 0.29 clip 0.00 (17.8s gen, 67.1s)
+
+keepalive 2026-12-11 08:55:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.56 clip 0.00 (17.2s gen, 65.2s)
+u 63 reward 0.578 acc 0.578 fin 1.00 useful 0.38 gn 0.77 clip 0.00 (17.7s gen, 66.8s)
+u 64 reward 0.719 acc 0.719 fin 1.00 useful 0.25 gn 0.29 clip 0.00 (17.8s gen, 67.1s)
+u 65 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.65 clip 0.00 (17.5s gen, 65.7s)
+u 66 reward 0.719 acc 0.719 fin 1.00 useful 0.25 gn 0.26 clip 0.00 (18.6s gen, 68.0s)
+
+keepalive 2026-12-11 08:57:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.29 clip 0.00 (17.8s gen, 67.1s)
+u 65 reward 0.375 acc 0.375 fin 1.00 useful 0.50 gn 0.65 clip 0.00 (17.5s gen, 65.7s)
+u 66 reward 0.719 acc 0.719 fin 1.00 useful 0.25 gn 0.26 clip 0.00 (18.6s gen, 68.0s)
+u 67 reward 0.766 acc 0.766 fin 1.00 useful 0.50 gn 0.62 clip 0.00 (17.5s gen, 65.9s)
+u 68 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (18.5s gen, 68.0s)
+
+keepalive 2026-12-11 08:59:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.26 clip 0.00 (18.6s gen, 68.0s)
+u 67 reward 0.766 acc 0.766 fin 1.00 useful 0.50 gn 0.62 clip 0.00 (17.5s gen, 65.9s)
+u 68 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (18.5s gen, 68.0s)
+u 69 reward 0.578 acc 0.578 fin 1.00 useful 0.25 gn 0.44 clip 0.00 (18.4s gen, 67.7s)
+u 70 reward 0.562 acc 0.562 fin 1.00 useful 0.25 gn 0.53 clip 0.00 (17.5s gen, 66.0s)
+
+keepalive 2026-12-11 09:01:55 matrix_pid=1741
+n 1.00 useful 0.50 gn 0.62 clip 0.00 (17.5s gen, 65.9s)
+u 68 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (18.5s gen, 68.0s)
+u 69 reward 0.578 acc 0.578 fin 1.00 useful 0.25 gn 0.44 clip 0.00 (18.4s gen, 67.7s)
+u 70 reward 0.562 acc 0.562 fin 1.00 useful 0.25 gn 0.53 clip 0.00 (17.5s gen, 66.0s)
+u 71 reward 0.828 acc 0.828 fin 1.00 useful 0.38 gn 0.86 clip 0.00 (17.9s gen, 67.3s)
+
+keepalive 2026-12-11 09:03:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.44 clip 0.00 (18.4s gen, 67.7s)
+u 70 reward 0.562 acc 0.562 fin 1.00 useful 0.25 gn 0.53 clip 0.00 (17.5s gen, 66.0s)
+u 71 reward 0.828 acc 0.828 fin 1.00 useful 0.38 gn 0.86 clip 0.00 (17.9s gen, 67.3s)
+u 72 reward 0.734 acc 0.734 fin 1.00 useful 0.50 gn 0.71 clip 0.00 (17.6s gen, 66.0s)
+u 73 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.5s gen, 68.1s)
+
+keepalive 2026-12-11 09:05:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.86 clip 0.00 (17.9s gen, 67.3s)
+u 72 reward 0.734 acc 0.734 fin 1.00 useful 0.50 gn 0.71 clip 0.00 (17.6s gen, 66.0s)
+u 73 reward 0.641 acc 0.641 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.5s gen, 68.1s)
+u 74 reward 0.453 acc 0.453 fin 1.00 useful 0.62 gn 0.96 clip 0.00 (21.2s gen, 70.0s)
+u 75 reward 0.391 acc 0.391 fin 1.00 useful 0.12 gn 0.60 clip 0.00 (18.5s gen, 67.9s)
+
+keepalive 2026-12-11 09:07:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.58 clip 0.00 (18.5s gen, 68.1s)
+u 74 reward 0.453 acc 0.453 fin 1.00 useful 0.62 gn 0.96 clip 0.00 (21.2s gen, 70.0s)
+u 75 reward 0.391 acc 0.391 fin 1.00 useful 0.12 gn 0.60 clip 0.00 (18.5s gen, 67.9s)
+u 76 reward 0.656 acc 0.656 fin 1.00 useful 0.62 gn 0.90 clip 0.00 (18.4s gen, 67.9s)
+u 77 reward 0.750 acc 0.750 fin 1.00 useful 0.38 gn 0.47 clip 0.00 (18.0s gen, 67.1s)
+
+keepalive 2026-12-11 09:09:55 matrix_pid=1741
+n 1.00 useful 0.62 gn 0.96 clip 0.00 (21.2s gen, 70.0s)
+u 75 reward 0.391 acc 0.391 fin 1.00 useful 0.12 gn 0.60 clip 0.00 (18.5s gen, 67.9s)
+u 76 reward 0.656 acc 0.656 fin 1.00 useful 0.62 gn 0.90 clip 0.00 (18.4s gen, 67.9s)
+u 77 reward 0.750 acc 0.750 fin 1.00 useful 0.38 gn 0.47 clip 0.00 (18.0s gen, 67.1s)
+u 78 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.37 clip 0.00 (18.9s gen, 68.5s)
+
+keepalive 2026-12-11 09:11:55 matrix_pid=1741
+n 1.00 useful 0.62 gn 0.90 clip 0.00 (18.4s gen, 67.9s)
+u 77 reward 0.750 acc 0.750 fin 1.00 useful 0.38 gn 0.47 clip 0.00 (18.0s gen, 67.1s)
+u 78 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.37 clip 0.00 (18.9s gen, 68.5s)
+u 79 reward 0.609 acc 0.609 fin 1.00 useful 0.38 gn 0.99 clip 0.00 (19.0s gen, 68.9s)
+u 80 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 0.79 clip 0.00 (19.6s gen, 69.6s)
+
+keepalive 2026-12-11 09:13:55 matrix_pid=1741
+s)
+u 78 reward 0.609 acc 0.609 fin 1.00 useful 0.12 gn 0.37 clip 0.00 (18.9s gen, 68.5s)
+u 79 reward 0.609 acc 0.609 fin 1.00 useful 0.38 gn 0.99 clip 0.00 (19.0s gen, 68.9s)
+u 80 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 0.79 clip 0.00 (19.6s gen, 69.6s)
+[dev u80] acc 0.685 finished 1.000 hard 0.77 (67.9s)
+u 81 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.49 clip 0.00 (17.4s gen, 65.7s)
+
+keepalive 2026-12-11 09:15:55 matrix_pid=1741
+s)
+u 80 reward 0.703 acc 0.703 fin 1.00 useful 0.38 gn 0.79 clip 0.00 (19.6s gen, 69.6s)
+[dev u80] acc 0.685 finished 1.000 hard 0.77 (67.9s)
+u 81 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.49 clip 0.00 (17.4s gen, 65.7s)
+u 82 reward 0.406 acc 0.406 fin 1.00 useful 0.25 gn 0.57 clip 0.00 (18.3s gen, 67.8s)
+u 83 reward 0.516 acc 0.516 fin 1.00 useful 0.38 gn 0.46 clip 0.00 (18.2s gen, 67.3s)
+
+keepalive 2026-12-11 09:17:55 matrix_pid=1741
+s)
+[dev u80] acc 0.685 finished 1.000 hard 0.77 (67.9s)
+u 81 reward 0.719 acc 0.719 fin 1.00 useful 0.50 gn 0.49 clip 0.00 (17.4s gen, 65.7s)
+u 82 reward 0.406 acc 0.406 fin 1.00 useful 0.25 gn 0.57 clip 0.00 (18.3s gen, 67.8s)
+u 83 reward 0.516 acc 0.516 fin 1.00 useful 0.38 gn 0.46 clip 0.00 (18.2s gen, 67.3s)
+u 84 reward 0.781 acc 0.781 fin 1.00 useful 0.12 gn 0.24 clip 0.00 (17.5s gen, 65.8s)
+
+keepalive 2026-12-11 09:19:55 matrix_pid=1741
+ul 0.12 gn 0.24 clip 0.00 (17.5s gen, 65.8s)
+u 85 reward 0.688 acc 0.688 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (17.6s gen, 66.3s)
+u 86 reward 0.875 acc 0.875 fin 1.00 useful 0.00 gn 0.01 clip 0.00 (18.4s gen, 67.7s)
+[W1211 09:19:54.529341667 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 778043392 bytes (free: 775749632, total: 15637086208).
+
+keepalive 2026-12-11 09:21:55 matrix_pid=1741
+l 0.25 gn 0.42 clip 0.00 (17.6s gen, 66.3s)
+u 86 reward 0.875 acc 0.875 fin 1.00 useful 0.00 gn 0.01 clip 0.00 (18.4s gen, 67.7s)
+[W1211 09:19:54.529341667 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 778043392 bytes (free: 775749632, total: 15637086208).
+u 87 reward 0.625 acc 0.625 fin 0.88 useful 0.00 gn 0.04 clip 0.00 (43.1s gen, 110.1s)
+
+keepalive 2026-12-11 09:23:55 matrix_pid=1741
+ator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 778043392 bytes (free: 775749632, total: 15637086208).
+u 87 reward 0.625 acc 0.625 fin 0.88 useful 0.00 gn 0.04 clip 0.00 (43.1s gen, 110.1s)
+u 88 reward 0.547 acc 0.547 fin 1.00 useful 0.50 gn 1.15 clip 0.00 (18.4s gen, 67.3s)
+u 89 reward 0.844 acc 0.844 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (17.8s gen, 66.3s)
+
+keepalive 2026-12-11 09:25:55 matrix_pid=1741
+ 0.88 useful 0.00 gn 0.04 clip 0.00 (43.1s gen, 110.1s)
+u 88 reward 0.547 acc 0.547 fin 1.00 useful 0.50 gn 1.15 clip 0.00 (18.4s gen, 67.3s)
+u 89 reward 0.844 acc 0.844 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (17.8s gen, 66.3s)
+u 90 reward 0.500 acc 0.500 fin 1.00 useful 0.75 gn 0.92 clip 0.00 (18.5s gen, 68.0s)
+u 91 reward 0.750 acc 0.750 fin 1.00 useful 0.00 gn 0.02 clip 0.00 (18.6s gen, 68.1s)
+
+keepalive 2026-12-11 09:27:55 matrix_pid=1741
+n 1.00 useful 0.50 gn 1.15 clip 0.00 (18.4s gen, 67.3s)
+u 89 reward 0.844 acc 0.844 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (17.8s gen, 66.3s)
+u 90 reward 0.500 acc 0.500 fin 1.00 useful 0.75 gn 0.92 clip 0.00 (18.5s gen, 68.0s)
+u 91 reward 0.750 acc 0.750 fin 1.00 useful 0.00 gn 0.02 clip 0.00 (18.6s gen, 68.1s)
+u 92 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (18.8s gen, 68.7s)
+
+keepalive 2026-12-11 09:29:55 matrix_pid=1741
+ 1.00 useful 0.75 gn 0.92 clip 0.00 (18.5s gen, 68.0s)
+u 91 reward 0.750 acc 0.750 fin 1.00 useful 0.00 gn 0.02 clip 0.00 (18.6s gen, 68.1s)
+u 92 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (18.8s gen, 68.7s)
+u 93 reward 0.375 acc 0.375 fin 0.98 useful 0.00 gn 0.39 clip 0.00 (42.8s gen, 109.7s)
+u 94 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.43 clip 0.00 (18.0s gen, 67.4s)
+
+keepalive 2026-12-11 09:31:55 matrix_pid=1741
+1.00 useful 0.00 gn 0.02 clip 0.00 (18.6s gen, 68.1s)
+u 92 reward 0.656 acc 0.656 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (18.8s gen, 68.7s)
+u 93 reward 0.375 acc 0.375 fin 0.98 useful 0.00 gn 0.39 clip 0.00 (42.8s gen, 109.7s)
+u 94 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.43 clip 0.00 (18.0s gen, 67.4s)
+u 95 reward 0.141 acc 0.141 fin 0.86 useful 0.12 gn 0.27 clip 0.00 (43.1s gen, 110.0s)
+
+keepalive 2026-12-11 09:33:55 matrix_pid=1741
+.00 useful 0.38 gn 0.38 clip 0.00 (18.8s gen, 68.7s)
+u 93 reward 0.375 acc 0.375 fin 0.98 useful 0.00 gn 0.39 clip 0.00 (42.8s gen, 109.7s)
+u 94 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.43 clip 0.00 (18.0s gen, 67.4s)
+u 95 reward 0.141 acc 0.141 fin 0.86 useful 0.12 gn 0.27 clip 0.00 (43.1s gen, 110.0s)
+u 96 reward 0.922 acc 0.922 fin 0.98 useful 0.25 gn 0.57 clip 0.00 (42.8s gen, 109.3s)
+
+keepalive 2026-12-11 09:35:55 matrix_pid=1741
+1.00 useful 0.12 gn 0.43 clip 0.00 (18.0s gen, 67.4s)
+u 95 reward 0.141 acc 0.141 fin 0.86 useful 0.12 gn 0.27 clip 0.00 (43.1s gen, 110.0s)
+u 96 reward 0.922 acc 0.922 fin 0.98 useful 0.25 gn 0.57 clip 0.00 (42.8s gen, 109.3s)
+u 97 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (19.0s gen, 68.7s)
+u 98 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.18 clip 0.00 (17.7s gen, 66.3s)
+
+keepalive 2026-12-11 09:37:55 matrix_pid=1741
+.86 useful 0.12 gn 0.27 clip 0.00 (43.1s gen, 110.0s)
+u 96 reward 0.922 acc 0.922 fin 0.98 useful 0.25 gn 0.57 clip 0.00 (42.8s gen, 109.3s)
+u 97 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (19.0s gen, 68.7s)
+u 98 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.18 clip 0.00 (17.7s gen, 66.3s)
+u 99 reward 0.562 acc 0.562 fin 0.94 useful 0.38 gn 0.75 clip 0.00 (42.7s gen, 109.3s)
+
+keepalive 2026-12-11 09:39:55 matrix_pid=1741
+
+u 97 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (19.0s gen, 68.7s)
+u 98 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.18 clip 0.00 (17.7s gen, 66.3s)
+u 99 reward 0.562 acc 0.562 fin 0.94 useful 0.38 gn 0.75 clip 0.00 (42.7s gen, 109.3s)
+u100 reward 0.609 acc 0.609 fin 1.00 useful 0.25 gn 0.45 clip 0.00 (18.9s gen, 68.4s)
+[dev u100] acc 0.670 finished 1.000 hard 0.74 (67.4s)
+
+keepalive 2026-12-11 09:41:55 matrix_pid=1741
+
+u 97 reward 0.453 acc 0.453 fin 1.00 useful 0.38 gn 0.56 clip 0.00 (19.0s gen, 68.7s)
+u 98 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.18 clip 0.00 (17.7s gen, 66.3s)
+u 99 reward 0.562 acc 0.562 fin 0.94 useful 0.38 gn 0.75 clip 0.00 (42.7s gen, 109.3s)
+u100 reward 0.609 acc 0.609 fin 1.00 useful 0.25 gn 0.45 clip 0.00 (18.9s gen, 68.4s)
+[dev u100] acc 0.670 finished 1.000 hard 0.74 (67.4s)
+
+keepalive 2026-12-11 09:43:55 matrix_pid=1741
+ clip 0.00 (19.0s gen, 68.7s)
+u 98 reward 0.688 acc 0.688 fin 1.00 useful 0.12 gn 0.18 clip 0.00 (17.7s gen, 66.3s)
+u 99 reward 0.562 acc 0.562 fin 0.94 useful 0.38 gn 0.75 clip 0.00 (42.7s gen, 109.3s)
+u100 reward 0.609 acc 0.609 fin 1.00 useful 0.25 gn 0.45 clip 0.00 (18.9s gen, 68.4s)
+[dev u100] acc 0.670 finished 1.000 hard 0.74 (67.4s)
+[test u100] acc 0.676 finished 0.996 hard 0.768 (188.8s)
+
+keepalive 2026-12-11 09:45:55 matrix_pid=1741
+--model checkpoints/warmup-self-colab-800 --reward R2 --credit-assignment scalar --injection-fraction 0.0 --algorithm grpo --clip-eps 0.2 --policy-epochs 2 --kl-beta 0.04 --lr 3e-06 --updates 100 --problems 8 --group 8 --micro-batch 4 --generation-batch 8 --eval-every 20 --eval-n 200 --test-n 500 --challenge-n 200 --challenge-steps 12 --seed 0 --device cuda --out runs/confirmatory/r2_scalar_seed0
+
+keepalive 2026-12-11 09:47:55 matrix_pid=1741
+wing instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796982363.381895   33312 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+trainable params 119M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (70.4s)
+
+keepalive 2026-12-11 09:49:55 matrix_pid=1741
+called are written to STDERR
+I0000 00:00:1796982363.381895   33312 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+trainable params 119M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (70.4s)
+u  1 reward 0.638 acc 0.547 fin 1.00 useful 0.25 gn 1.30 clip 0.00 (18.4s gen, 67.0s)
+u  2 reward 0.365 acc 0.328 fin 1.00 useful 0.38 gn 0.27 clip 0.00 (18.4s gen, 67.5s)
+
+keepalive 2026-12-11 09:51:55 matrix_pid=1741
+9M
+[dev u0] acc 0.570 finished 1.000 hard 0.705 (70.4s)
+u  1 reward 0.638 acc 0.547 fin 1.00 useful 0.25 gn 1.30 clip 0.00 (18.4s gen, 67.0s)
+u  2 reward 0.365 acc 0.328 fin 1.00 useful 0.38 gn 0.27 clip 0.00 (18.4s gen, 67.5s)
+u  3 reward 0.473 acc 0.438 fin 1.00 useful 0.38 gn 0.25 clip 0.00 (18.9s gen, 68.4s)
+u  4 reward 0.479 acc 0.375 fin 1.00 useful 0.75 gn 0.71 clip 0.00 (19.2s gen, 69.0s)
+
+keepalive 2026-12-11 09:53:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 1.30 clip 0.00 (18.4s gen, 67.0s)
+u  2 reward 0.365 acc 0.328 fin 1.00 useful 0.38 gn 0.27 clip 0.00 (18.4s gen, 67.5s)
+u  3 reward 0.473 acc 0.438 fin 1.00 useful 0.38 gn 0.25 clip 0.00 (18.9s gen, 68.4s)
+u  4 reward 0.479 acc 0.375 fin 1.00 useful 0.75 gn 0.71 clip 0.00 (19.2s gen, 69.0s)
+u  5 reward 0.392 acc 0.312 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (18.5s gen, 68.2s)
+
+keepalive 2026-12-11 09:55:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.25 clip 0.00 (18.9s gen, 68.4s)
+u  4 reward 0.479 acc 0.375 fin 1.00 useful 0.75 gn 0.71 clip 0.00 (19.2s gen, 69.0s)
+u  5 reward 0.392 acc 0.312 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (18.5s gen, 68.2s)
+u  6 reward 0.678 acc 0.594 fin 1.00 useful 0.38 gn 0.71 clip 0.00 (17.9s gen, 67.2s)
+u  7 reward 0.730 acc 0.656 fin 1.00 useful 0.38 gn 0.78 clip 0.00 (17.5s gen, 65.9s)
+
+keepalive 2026-12-11 09:57:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.47 clip 0.00 (18.5s gen, 68.2s)
+u  6 reward 0.678 acc 0.594 fin 1.00 useful 0.38 gn 0.71 clip 0.00 (17.9s gen, 67.2s)
+u  7 reward 0.730 acc 0.656 fin 1.00 useful 0.38 gn 0.78 clip 0.00 (17.5s gen, 65.9s)
+u  8 reward 0.873 acc 0.812 fin 1.00 useful 0.38 gn 0.51 clip 0.00 (17.9s gen, 66.9s)
+u  9 reward 0.418 acc 0.344 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (18.1s gen, 67.5s)
+
+keepalive 2026-12-11 09:59:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.78 clip 0.00 (17.5s gen, 65.9s)
+u  8 reward 0.873 acc 0.812 fin 1.00 useful 0.38 gn 0.51 clip 0.00 (17.9s gen, 66.9s)
+u  9 reward 0.418 acc 0.344 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (18.1s gen, 67.5s)
+u 10 reward 0.835 acc 0.781 fin 1.00 useful 0.38 gn 0.62 clip 0.00 (18.9s gen, 68.5s)
+u 11 reward 0.554 acc 0.516 fin 1.00 useful 0.25 gn 0.57 clip 0.00 (17.4s gen, 65.8s)
+
+keepalive 2026-12-11 10:01:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.51 clip 0.00 (17.9s gen, 66.9s)
+u  9 reward 0.418 acc 0.344 fin 1.00 useful 0.38 gn 0.38 clip 0.00 (18.1s gen, 67.5s)
+u 10 reward 0.835 acc 0.781 fin 1.00 useful 0.38 gn 0.62 clip 0.00 (18.9s gen, 68.5s)
+u 11 reward 0.554 acc 0.516 fin 1.00 useful 0.25 gn 0.57 clip 0.00 (17.4s gen, 65.8s)
+u 12 reward 0.505 acc 0.375 fin 1.00 useful 0.62 gn 1.23 clip 0.00 (18.5s gen, 68.2s)
+
+keepalive 2026-12-11 10:03:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.62 clip 0.00 (18.9s gen, 68.5s)
+u 11 reward 0.554 acc 0.516 fin 1.00 useful 0.25 gn 0.57 clip 0.00 (17.4s gen, 65.8s)
+u 12 reward 0.505 acc 0.375 fin 1.00 useful 0.62 gn 1.23 clip 0.00 (18.5s gen, 68.2s)
+u 13 reward 0.560 acc 0.406 fin 1.00 useful 0.38 gn 0.87 clip 0.00 (21.6s gen, 70.9s)
+u 14 reward 0.436 acc 0.344 fin 1.00 useful 0.25 gn 0.40 clip 0.00 (18.9s gen, 68.4s)
+
+keepalive 2026-12-11 10:05:55 matrix_pid=1741
+n 1.00 useful 0.62 gn 1.23 clip 0.00 (18.5s gen, 68.2s)
+u 13 reward 0.560 acc 0.406 fin 1.00 useful 0.38 gn 0.87 clip 0.00 (21.6s gen, 70.9s)
+u 14 reward 0.436 acc 0.344 fin 1.00 useful 0.25 gn 0.40 clip 0.00 (18.9s gen, 68.4s)
+u 15 reward 0.789 acc 0.734 fin 1.00 useful 0.50 gn 1.13 clip 0.00 (17.5s gen, 65.6s)
+u 16 reward 0.698 acc 0.672 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (17.5s gen, 65.4s)
+
+keepalive 2026-12-11 10:07:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.40 clip 0.00 (18.9s gen, 68.4s)
+u 15 reward 0.789 acc 0.734 fin 1.00 useful 0.50 gn 1.13 clip 0.00 (17.5s gen, 65.6s)
+u 16 reward 0.698 acc 0.672 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (17.5s gen, 65.4s)
+u 17 reward 0.622 acc 0.562 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (17.0s gen, 60.7s)
+u 18 reward 0.509 acc 0.469 fin 1.00 useful 0.38 gn 0.57 clip 0.00 (18.0s gen, 67.3s)
+
+keepalive 2026-12-11 10:09:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.53 clip 0.00 (17.5s gen, 65.4s)
+u 17 reward 0.622 acc 0.562 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (17.0s gen, 60.7s)
+u 18 reward 0.509 acc 0.469 fin 1.00 useful 0.38 gn 0.57 clip 0.00 (18.0s gen, 67.3s)
+u 19 reward 0.535 acc 0.453 fin 1.00 useful 0.62 gn 0.73 clip 0.00 (18.3s gen, 67.6s)
+u 20 reward 0.802 acc 0.750 fin 1.00 useful 0.25 gn 0.91 clip 0.00 (17.7s gen, 66.4s)
+
+keepalive 2026-12-11 10:11:55 matrix_pid=1741
+s)
+u 17 reward 0.622 acc 0.562 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (17.0s gen, 60.7s)
+u 18 reward 0.509 acc 0.469 fin 1.00 useful 0.38 gn 0.57 clip 0.00 (18.0s gen, 67.3s)
+u 19 reward 0.535 acc 0.453 fin 1.00 useful 0.62 gn 0.73 clip 0.00 (18.3s gen, 67.6s)
+u 20 reward 0.802 acc 0.750 fin 1.00 useful 0.25 gn 0.91 clip 0.00 (17.7s gen, 66.4s)
+[dev u20] acc 0.620 finished 1.000 hard 0.71 (67.3s)
+
+keepalive 2026-12-11 10:13:55 matrix_pid=1741
+s)
+u 19 reward 0.535 acc 0.453 fin 1.00 useful 0.62 gn 0.73 clip 0.00 (18.3s gen, 67.6s)
+u 20 reward 0.802 acc 0.750 fin 1.00 useful 0.25 gn 0.91 clip 0.00 (17.7s gen, 66.4s)
+[dev u20] acc 0.620 finished 1.000 hard 0.71 (67.3s)
+u 21 reward 0.428 acc 0.375 fin 1.00 useful 0.25 gn 0.54 clip 0.00 (18.2s gen, 67.7s)
+u 22 reward 0.820 acc 0.766 fin 1.00 useful 0.25 gn 0.78 clip 0.00 (18.2s gen, 67.4s)
+
+keepalive 2026-12-11 10:15:55 matrix_pid=1741
+l 0.25 gn 0.54 clip 0.00 (18.2s gen, 67.7s)
+u 22 reward 0.820 acc 0.766 fin 1.00 useful 0.25 gn 0.78 clip 0.00 (18.2s gen, 67.4s)
+[W1211 10:14:19.364944918 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 778043392 bytes (free: 687669248, total: 15637086208).
+u 23 reward 0.641 acc 0.562 fin 0.97 useful 0.38 gn 0.73 clip 0.00 (42.8s gen, 109.5s)
+
+keepalive 2026-12-11 10:17:55 matrix_pid=1741
+ator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 778043392 bytes (free: 687669248, total: 15637086208).
+u 23 reward 0.641 acc 0.562 fin 0.97 useful 0.38 gn 0.73 clip 0.00 (42.8s gen, 109.5s)
+u 24 reward 0.631 acc 0.531 fin 1.00 useful 0.12 gn 0.32 clip 0.00 (18.0s gen, 67.1s)
+u 25 reward 0.532 acc 0.422 fin 1.00 useful 0.25 gn 0.46 clip 0.00 (18.6s gen, 67.9s)
+
+keepalive 2026-12-11 10:19:55 matrix_pid=1741
+ 0.97 useful 0.38 gn 0.73 clip 0.00 (42.8s gen, 109.5s)
+u 24 reward 0.631 acc 0.531 fin 1.00 useful 0.12 gn 0.32 clip 0.00 (18.0s gen, 67.1s)
+u 25 reward 0.532 acc 0.422 fin 1.00 useful 0.25 gn 0.46 clip 0.00 (18.6s gen, 67.9s)
+u 26 reward 0.750 acc 0.703 fin 1.00 useful 0.38 gn 0.71 clip 0.00 (20.7s gen, 71.9s)
+u 27 reward 0.836 acc 0.812 fin 1.00 useful 0.50 gn 0.76 clip 0.00 (19.2s gen, 69.4s)
+
+keepalive 2026-12-11 10:21:55 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.32 clip 0.00 (18.0s gen, 67.1s)
+u 25 reward 0.532 acc 0.422 fin 1.00 useful 0.25 gn 0.46 clip 0.00 (18.6s gen, 67.9s)
+u 26 reward 0.750 acc 0.703 fin 1.00 useful 0.38 gn 0.71 clip 0.00 (20.7s gen, 71.9s)
+u 27 reward 0.836 acc 0.812 fin 1.00 useful 0.50 gn 0.76 clip 0.00 (19.2s gen, 69.4s)
+u 28 reward 0.735 acc 0.688 fin 1.00 useful 0.25 gn 0.59 clip 0.00 (19.7s gen, 69.3s)
+
+keepalive 2026-12-11 10:23:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.71 clip 0.00 (20.7s gen, 71.9s)
+u 27 reward 0.836 acc 0.812 fin 1.00 useful 0.50 gn 0.76 clip 0.00 (19.2s gen, 69.4s)
+u 28 reward 0.735 acc 0.688 fin 1.00 useful 0.25 gn 0.59 clip 0.00 (19.7s gen, 69.3s)
+u 29 reward 0.707 acc 0.688 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.3s gen, 67.7s)
+u 30 reward 0.577 acc 0.453 fin 1.00 useful 0.25 gn 0.49 clip 0.00 (19.1s gen, 68.8s)
+
+keepalive 2026-12-11 10:25:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.59 clip 0.00 (19.7s gen, 69.3s)
+u 29 reward 0.707 acc 0.688 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (18.3s gen, 67.7s)
+u 30 reward 0.577 acc 0.453 fin 1.00 useful 0.25 gn 0.49 clip 0.00 (19.1s gen, 68.8s)
+u 31 reward 0.354 acc 0.266 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (36.0s gen, 94.8s)
+u 32 reward 0.560 acc 0.531 fin 1.00 useful 0.38 gn 0.43 clip 0.00 (18.4s gen, 67.7s)
+
+keepalive 2026-12-11 10:27:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.58 clip 0.00 (18.3s gen, 67.7s)
+u 30 reward 0.577 acc 0.453 fin 1.00 useful 0.25 gn 0.49 clip 0.00 (19.1s gen, 68.8s)
+u 31 reward 0.354 acc 0.266 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (36.0s gen, 94.8s)
+u 32 reward 0.560 acc 0.531 fin 1.00 useful 0.38 gn 0.43 clip 0.00 (18.4s gen, 67.7s)
+u 33 reward 0.479 acc 0.375 fin 1.00 useful 0.50 gn 0.80 clip 0.00 (17.5s gen, 66.1s)
+
+keepalive 2026-12-11 10:29:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.62 clip 0.00 (36.0s gen, 94.8s)
+u 32 reward 0.560 acc 0.531 fin 1.00 useful 0.38 gn 0.43 clip 0.00 (18.4s gen, 67.7s)
+u 33 reward 0.479 acc 0.375 fin 1.00 useful 0.50 gn 0.80 clip 0.00 (17.5s gen, 66.1s)
+u 34 reward 0.694 acc 0.562 fin 1.00 useful 0.25 gn 0.76 clip 0.00 (17.6s gen, 66.3s)
+u 35 reward 0.773 acc 0.688 fin 1.00 useful 0.62 gn 1.11 clip 0.00 (18.3s gen, 68.1s)
+
+keepalive 2026-12-11 10:31:55 matrix_pid=1741
+n 1.00 useful 0.50 gn 0.80 clip 0.00 (17.5s gen, 66.1s)
+u 34 reward 0.694 acc 0.562 fin 1.00 useful 0.25 gn 0.76 clip 0.00 (17.6s gen, 66.3s)
+u 35 reward 0.773 acc 0.688 fin 1.00 useful 0.62 gn 1.11 clip 0.00 (18.3s gen, 68.1s)
+u 36 reward 0.643 acc 0.562 fin 1.00 useful 0.62 gn 0.87 clip 0.00 (18.7s gen, 68.2s)
+u 37 reward 0.617 acc 0.547 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (17.9s gen, 66.3s)
+
+keepalive 2026-12-11 10:33:55 matrix_pid=1741
+n 1.00 useful 0.62 gn 1.11 clip 0.00 (18.3s gen, 68.1s)
+u 36 reward 0.643 acc 0.562 fin 1.00 useful 0.62 gn 0.87 clip 0.00 (18.7s gen, 68.2s)
+u 37 reward 0.617 acc 0.547 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (17.9s gen, 66.3s)
+u 38 reward 0.408 acc 0.359 fin 1.00 useful 0.12 gn 0.59 clip 0.00 (18.3s gen, 68.0s)
+u 39 reward 0.672 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (19.6s gen, 69.3s)
+
+keepalive 2026-12-11 10:35:55 matrix_pid=1741
+n 1.00 useful 0.62 gn 0.87 clip 0.00 (18.7s gen, 68.2s)
+u 37 reward 0.617 acc 0.547 fin 1.00 useful 0.38 gn 0.58 clip 0.00 (17.9s gen, 66.3s)
+u 38 reward 0.408 acc 0.359 fin 1.00 useful 0.12 gn 0.59 clip 0.00 (18.3s gen, 68.0s)
+u 39 reward 0.672 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (19.6s gen, 69.3s)
+u 40 reward 0.575 acc 0.547 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (18.4s gen, 68.1s)
+
+keepalive 2026-12-11 10:37:55 matrix_pid=1741
+)
+u 38 reward 0.408 acc 0.359 fin 1.00 useful 0.12 gn 0.59 clip 0.00 (18.3s gen, 68.0s)
+u 39 reward 0.672 acc 0.594 fin 1.00 useful 0.25 gn 0.37 clip 0.00 (19.6s gen, 69.3s)
+u 40 reward 0.575 acc 0.547 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (18.4s gen, 68.1s)
+[dev u40] acc 0.620 finished 1.000 hard 0.705 (67.1s)
+u 41 reward 0.582 acc 0.594 fin 1.00 useful 0.25 gn 0.48 clip 0.00 (18.2s gen, 67.4s)
+
+keepalive 2026-12-11 10:39:55 matrix_pid=1741
+)
+u 40 reward 0.575 acc 0.547 fin 1.00 useful 0.38 gn 0.45 clip 0.00 (18.4s gen, 68.1s)
+[dev u40] acc 0.620 finished 1.000 hard 0.705 (67.1s)
+u 41 reward 0.582 acc 0.594 fin 1.00 useful 0.25 gn 0.48 clip 0.00 (18.2s gen, 67.4s)
+u 42 reward 0.808 acc 0.797 fin 1.00 useful 0.38 gn 0.59 clip 0.00 (18.0s gen, 67.6s)
+u 43 reward 0.349 acc 0.297 fin 1.00 useful 0.38 gn 0.60 clip 0.00 (19.0s gen, 68.5s)
+
+keepalive 2026-12-11 10:41:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.48 clip 0.00 (18.2s gen, 67.4s)
+u 42 reward 0.808 acc 0.797 fin 1.00 useful 0.38 gn 0.59 clip 0.00 (18.0s gen, 67.6s)
+u 43 reward 0.349 acc 0.297 fin 1.00 useful 0.38 gn 0.60 clip 0.00 (19.0s gen, 68.5s)
+u 44 reward 0.697 acc 0.641 fin 1.00 useful 0.50 gn 0.53 clip 0.00 (18.5s gen, 67.6s)
+u 45 reward 0.808 acc 0.688 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (17.7s gen, 66.4s)
+
+keepalive 2026-12-11 10:43:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.59 clip 0.00 (18.0s gen, 67.6s)
+u 43 reward 0.349 acc 0.297 fin 1.00 useful 0.38 gn 0.60 clip 0.00 (19.0s gen, 68.5s)
+u 44 reward 0.697 acc 0.641 fin 1.00 useful 0.50 gn 0.53 clip 0.00 (18.5s gen, 67.6s)
+u 45 reward 0.808 acc 0.688 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (17.7s gen, 66.4s)
+u 46 reward 0.672 acc 0.625 fin 1.00 useful 0.00 gn 0.40 clip 0.00 (17.9s gen, 67.0s)
+
+keepalive 2026-12-11 10:45:55 matrix_pid=1741
+n 1.00 useful 0.50 gn 0.53 clip 0.00 (18.5s gen, 67.6s)
+u 45 reward 0.808 acc 0.688 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (17.7s gen, 66.4s)
+u 46 reward 0.672 acc 0.625 fin 1.00 useful 0.00 gn 0.40 clip 0.00 (17.9s gen, 67.0s)
+u 47 reward 0.524 acc 0.484 fin 1.00 useful 0.62 gn 0.68 clip 0.00 (18.3s gen, 67.8s)
+u 48 reward 0.532 acc 0.391 fin 1.00 useful 0.38 gn 1.04 clip 0.00 (19.0s gen, 69.0s)
+
+keepalive 2026-12-11 10:47:55 matrix_pid=1741
+n 1.00 useful 0.00 gn 0.40 clip 0.00 (17.9s gen, 67.0s)
+u 47 reward 0.524 acc 0.484 fin 1.00 useful 0.62 gn 0.68 clip 0.00 (18.3s gen, 67.8s)
+u 48 reward 0.532 acc 0.391 fin 1.00 useful 0.38 gn 1.04 clip 0.00 (19.0s gen, 69.0s)
+u 49 reward 0.707 acc 0.688 fin 1.00 useful 0.25 gn 0.58 clip 0.00 (17.9s gen, 66.2s)
+u 50 reward 0.650 acc 0.578 fin 1.00 useful 0.12 gn 0.41 clip 0.00 (19.0s gen, 68.9s)
+
+keepalive 2026-12-11 10:49:55 matrix_pid=1741
+n 1.00 useful 0.38 gn 1.04 clip 0.00 (19.0s gen, 69.0s)
+u 49 reward 0.707 acc 0.688 fin 1.00 useful 0.25 gn 0.58 clip 0.00 (17.9s gen, 66.2s)
+u 50 reward 0.650 acc 0.578 fin 1.00 useful 0.12 gn 0.41 clip 0.00 (19.0s gen, 68.9s)
+u 51 reward 0.418 acc 0.391 fin 1.00 useful 0.25 gn 1.52 clip 0.00 (19.0s gen, 68.8s)
+u 52 reward 1.000 acc 1.000 fin 1.00 useful 0.00 gn 0.00 clip 0.00 (18.6s gen, 67.8s)
+
+keepalive 2026-12-11 10:51:55 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.41 clip 0.00 (19.0s gen, 68.9s)
+u 51 reward 0.418 acc 0.391 fin 1.00 useful 0.25 gn 1.52 clip 0.00 (19.0s gen, 68.8s)
+u 52 reward 1.000 acc 1.000 fin 1.00 useful 0.00 gn 0.00 clip 0.00 (18.6s gen, 67.8s)
+u 53 reward 0.755 acc 0.672 fin 1.00 useful 0.62 gn 0.78 clip 0.00 (18.0s gen, 67.5s)
+u 54 reward 0.633 acc 0.562 fin 1.00 useful 0.50 gn 1.06 clip 0.00 (18.4s gen, 67.5s)
+
+keepalive 2026-12-11 10:53:55 matrix_pid=1741
+n 1.00 useful 0.25 gn 1.52 clip 0.00 (19.0s gen, 68.8s)
+u 52 reward 1.000 acc 1.000 fin 1.00 useful 0.00 gn 0.00 clip 0.00 (18.6s gen, 67.8s)
+u 53 reward 0.755 acc 0.672 fin 1.00 useful 0.62 gn 0.78 clip 0.00 (18.0s gen, 67.5s)
+u 54 reward 0.633 acc 0.562 fin 1.00 useful 0.50 gn 1.06 clip 0.00 (18.4s gen, 67.5s)
+u 55 reward 0.715 acc 0.688 fin 1.00 useful 0.12 gn 0.41 clip 0.00 (18.7s gen, 68.2s)
+
+keepalive 2026-12-11 10:55:56 matrix_pid=1741
+n 1.00 useful 0.62 gn 0.78 clip 0.00 (18.0s gen, 67.5s)
+u 54 reward 0.633 acc 0.562 fin 1.00 useful 0.50 gn 1.06 clip 0.00 (18.4s gen, 67.5s)
+u 55 reward 0.715 acc 0.688 fin 1.00 useful 0.12 gn 0.41 clip 0.00 (18.7s gen, 68.2s)
+u 56 reward 0.572 acc 0.500 fin 1.00 useful 0.25 gn 0.53 clip 0.00 (18.1s gen, 67.5s)
+u 57 reward 0.806 acc 0.781 fin 1.00 useful 0.25 gn 0.52 clip 0.00 (18.3s gen, 67.2s)
+
+keepalive 2026-12-11 10:57:56 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.41 clip 0.00 (18.7s gen, 68.2s)
+u 56 reward 0.572 acc 0.500 fin 1.00 useful 0.25 gn 0.53 clip 0.00 (18.1s gen, 67.5s)
+u 57 reward 0.806 acc 0.781 fin 1.00 useful 0.25 gn 0.52 clip 0.00 (18.3s gen, 67.2s)
+u 58 reward 0.500 acc 0.359 fin 1.00 useful 0.38 gn 0.74 clip 0.00 (17.9s gen, 66.6s)
+u 59 reward 0.473 acc 0.391 fin 1.00 useful 0.38 gn 0.68 clip 0.00 (17.5s gen, 66.1s)
+
+keepalive 2026-12-11 10:59:56 matrix_pid=1741
+)
+u 57 reward 0.806 acc 0.781 fin 1.00 useful 0.25 gn 0.52 clip 0.00 (18.3s gen, 67.2s)
+u 58 reward 0.500 acc 0.359 fin 1.00 useful 0.38 gn 0.74 clip 0.00 (17.9s gen, 66.6s)
+u 59 reward 0.473 acc 0.391 fin 1.00 useful 0.38 gn 0.68 clip 0.00 (17.5s gen, 66.1s)
+u 60 reward 0.535 acc 0.484 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.1s gen, 67.0s)
+[dev u60] acc 0.620 finished 1.000 hard 0.695 (68.0s)
+
+keepalive 2026-12-11 11:01:56 matrix_pid=1741
+)
+u 58 reward 0.500 acc 0.359 fin 1.00 useful 0.38 gn 0.74 clip 0.00 (17.9s gen, 66.6s)
+u 59 reward 0.473 acc 0.391 fin 1.00 useful 0.38 gn 0.68 clip 0.00 (17.5s gen, 66.1s)
+u 60 reward 0.535 acc 0.484 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.1s gen, 67.0s)
+[dev u60] acc 0.620 finished 1.000 hard 0.695 (68.0s)
+u 61 reward 0.458 acc 0.422 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (18.6s gen, 68.3s)
+
+keepalive 2026-12-11 11:03:56 matrix_pid=1741
+)
+u 60 reward 0.535 acc 0.484 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (18.1s gen, 67.0s)
+[dev u60] acc 0.620 finished 1.000 hard 0.695 (68.0s)
+u 61 reward 0.458 acc 0.422 fin 1.00 useful 0.25 gn 0.47 clip 0.00 (18.6s gen, 68.3s)
+u 62 reward 0.618 acc 0.531 fin 1.00 useful 0.25 gn 2.95 clip 0.00 (17.1s gen, 60.5s)
+u 63 reward 0.559 acc 0.438 fin 1.00 useful 0.12 gn 0.70 clip 0.00 (17.8s gen, 67.5s)
+
+keepalive 2026-12-11 11:05:56 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.47 clip 0.00 (18.6s gen, 68.3s)
+u 62 reward 0.618 acc 0.531 fin 1.00 useful 0.25 gn 2.95 clip 0.00 (17.1s gen, 60.5s)
+u 63 reward 0.559 acc 0.438 fin 1.00 useful 0.12 gn 0.70 clip 0.00 (17.8s gen, 67.5s)
+u 64 reward 0.720 acc 0.703 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (17.4s gen, 65.5s)
+u 65 reward 0.532 acc 0.422 fin 1.00 useful 0.12 gn 0.65 clip 0.00 (17.6s gen, 66.3s)
+
+keepalive 2026-12-11 11:07:56 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.70 clip 0.00 (17.8s gen, 67.5s)
+u 64 reward 0.720 acc 0.703 fin 1.00 useful 0.25 gn 0.62 clip 0.00 (17.4s gen, 65.5s)
+u 65 reward 0.532 acc 0.422 fin 1.00 useful 0.12 gn 0.65 clip 0.00 (17.6s gen, 66.3s)
+u 66 reward 0.726 acc 0.703 fin 1.00 useful 0.25 gn 0.55 clip 0.00 (19.3s gen, 69.2s)
+u 67 reward 0.875 acc 0.828 fin 1.00 useful 0.25 gn 0.50 clip 0.00 (17.5s gen, 65.6s)
+
+keepalive 2026-12-11 11:09:56 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.65 clip 0.00 (17.6s gen, 66.3s)
+u 66 reward 0.726 acc 0.703 fin 1.00 useful 0.25 gn 0.55 clip 0.00 (19.3s gen, 69.2s)
+u 67 reward 0.875 acc 0.828 fin 1.00 useful 0.25 gn 0.50 clip 0.00 (17.5s gen, 65.6s)
+u 68 reward 0.645 acc 0.625 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (17.8s gen, 67.4s)
+u 69 reward 0.622 acc 0.578 fin 1.00 useful 0.25 gn 0.71 clip 0.00 (18.5s gen, 67.5s)
+
+keepalive 2026-12-11 11:11:56 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.55 clip 0.00 (19.3s gen, 69.2s)
+u 67 reward 0.875 acc 0.828 fin 1.00 useful 0.25 gn 0.50 clip 0.00 (17.5s gen, 65.6s)
+u 68 reward 0.645 acc 0.625 fin 1.00 useful 0.25 gn 0.42 clip 0.00 (17.8s gen, 67.4s)
+u 69 reward 0.622 acc 0.578 fin 1.00 useful 0.25 gn 0.71 clip 0.00 (18.5s gen, 67.5s)
+u 70 reward 0.675 acc 0.578 fin 1.00 useful 0.25 gn 3.62 clip 0.00 (17.6s gen, 66.0s)
+
+keepalive 2026-12-11 11:13:56 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.42 clip 0.00 (17.8s gen, 67.4s)
+u 69 reward 0.622 acc 0.578 fin 1.00 useful 0.25 gn 0.71 clip 0.00 (18.5s gen, 67.5s)
+u 70 reward 0.675 acc 0.578 fin 1.00 useful 0.25 gn 3.62 clip 0.00 (17.6s gen, 66.0s)
+u 71 reward 0.911 acc 0.859 fin 1.00 useful 0.38 gn 0.83 clip 0.00 (17.9s gen, 67.3s)
+u 72 reward 0.661 acc 0.609 fin 1.00 useful 0.25 gn 0.94 clip 0.00 (20.5s gen, 71.5s)
+
+keepalive 2026-12-11 11:15:56 matrix_pid=1741
+n 1.00 useful 0.25 gn 3.62 clip 0.00 (17.6s gen, 66.0s)
+u 71 reward 0.911 acc 0.859 fin 1.00 useful 0.38 gn 0.83 clip 0.00 (17.9s gen, 67.3s)
+u 72 reward 0.661 acc 0.609 fin 1.00 useful 0.25 gn 0.94 clip 0.00 (20.5s gen, 71.5s)
+u 73 reward 0.673 acc 0.578 fin 1.00 useful 0.38 gn 0.97 clip 0.00 (18.7s gen, 68.6s)
+u 74 reward 0.543 acc 0.359 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (18.4s gen, 67.9s)
+
+keepalive 2026-12-11 11:17:56 matrix_pid=1741
+n 1.00 useful 0.25 gn 0.94 clip 0.00 (20.5s gen, 71.5s)
+u 73 reward 0.673 acc 0.578 fin 1.00 useful 0.38 gn 0.97 clip 0.00 (18.7s gen, 68.6s)
+u 74 reward 0.543 acc 0.359 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (18.4s gen, 67.9s)
+u 75 reward 0.567 acc 0.484 fin 1.00 useful 0.12 gn 0.75 clip 0.00 (18.4s gen, 67.5s)
+u 76 reward 0.961 acc 0.938 fin 1.00 useful 0.25 gn 0.69 clip 0.00 (18.5s gen, 68.2s)
+
+keepalive 2026-12-11 11:19:56 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.97 clip 0.00 (18.7s gen, 68.6s)
+u 74 reward 0.543 acc 0.359 fin 1.00 useful 0.38 gn 0.69 clip 0.00 (18.4s gen, 67.9s)
+u 75 reward 0.567 acc 0.484 fin 1.00 useful 0.12 gn 0.75 clip 0.00 (18.4s gen, 67.5s)
+u 76 reward 0.961 acc 0.938 fin 1.00 useful 0.25 gn 0.69 clip 0.00 (18.5s gen, 68.2s)
+u 77 reward 0.784 acc 0.766 fin 1.00 useful 0.25 gn 0.54 clip 0.00 (17.4s gen, 65.6s)
+
+keepalive 2026-12-11 11:21:56 matrix_pid=1741
+n 1.00 useful 0.12 gn 0.75 clip 0.00 (18.4s gen, 67.5s)
+u 76 reward 0.961 acc 0.938 fin 1.00 useful 0.25 gn 0.69 clip 0.00 (18.5s gen, 68.2s)
+u 77 reward 0.784 acc 0.766 fin 1.00 useful 0.25 gn 0.54 clip 0.00 (17.4s gen, 65.6s)
+u 78 reward 0.670 acc 0.594 fin 1.00 useful 0.12 gn 0.57 clip 0.00 (19.1s gen, 68.6s)
+u 79 reward 0.414 acc 0.312 fin 1.00 useful 0.50 gn 1.05 clip 0.00 (19.0s gen, 69.0s)
+
+keepalive 2026-12-11 11:23:56 matrix_pid=1741
+s)
+u 77 reward 0.784 acc 0.766 fin 1.00 useful 0.25 gn 0.54 clip 0.00 (17.4s gen, 65.6s)
+u 78 reward 0.670 acc 0.594 fin 1.00 useful 0.12 gn 0.57 clip 0.00 (19.1s gen, 68.6s)
+u 79 reward 0.414 acc 0.312 fin 1.00 useful 0.50 gn 1.05 clip 0.00 (19.0s gen, 69.0s)
+u 80 reward 0.840 acc 0.812 fin 1.00 useful 0.12 gn 0.48 clip 0.00 (19.1s gen, 68.7s)
+[dev u80] acc 0.650 finished 1.000 hard 0.74 (67.4s)
+
+keepalive 2026-12-11 11:25:56 matrix_pid=1741
+s)
+u 79 reward 0.414 acc 0.312 fin 1.00 useful 0.50 gn 1.05 clip 0.00 (19.0s gen, 69.0s)
+u 80 reward 0.840 acc 0.812 fin 1.00 useful 0.12 gn 0.48 clip 0.00 (19.1s gen, 68.7s)
+[dev u80] acc 0.650 finished 1.000 hard 0.74 (67.4s)
+u 81 reward 0.889 acc 0.875 fin 1.00 useful 0.38 gn 0.35 clip 0.00 (17.4s gen, 66.1s)
+u 82 reward 0.420 acc 0.375 fin 1.00 useful 0.25 gn 0.86 clip 0.00 (17.8s gen, 66.3s)
+
+keepalive 2026-12-11 11:27:56 matrix_pid=1741
+s)
+u 80 reward 0.840 acc 0.812 fin 1.00 useful 0.12 gn 0.48 clip 0.00 (19.1s gen, 68.7s)
+[dev u80] acc 0.650 finished 1.000 hard 0.74 (67.4s)
+u 81 reward 0.889 acc 0.875 fin 1.00 useful 0.38 gn 0.35 clip 0.00 (17.4s gen, 66.1s)
+u 82 reward 0.420 acc 0.375 fin 1.00 useful 0.25 gn 0.86 clip 0.00 (17.8s gen, 66.3s)
+u 83 reward 0.692 acc 0.625 fin 1.00 useful 0.62 gn 0.90 clip 0.00 (18.2s gen, 67.7s)
+
+keepalive 2026-12-11 11:29:56 matrix_pid=1741
+n 1.00 useful 0.38 gn 0.35 clip 0.00 (17.4s gen, 66.1s)
+u 82 reward 0.420 acc 0.375 fin 1.00 useful 0.25 gn 0.86 clip 0.00 (17.8s gen, 66.3s)
+u 83 reward 0.692 acc 0.625 fin 1.00 useful 0.62 gn 0.90 clip 0.00 (18.2s gen, 67.7s)
+u 84 reward 0.791 acc 0.750 fin 1.00 useful 0.38 gn 1.01 clip 0.00 (17.5s gen, 66.1s)
+u 85 reward 0.808 acc 0.781 fin 1.00 useful 0.38 gn 0.54 clip 0.00 (17.7s gen, 66.0s)
+
+keepalive 2026-12-11 11:31:56 matrix_pid=1741
+n 1.00 useful 0.62 gn 0.90 clip 0.00 (18.2s gen, 67.7s)
+u 84 reward 0.791 acc 0.750 fin 1.00 useful 0.38 gn 1.01 clip 0.00 (17.5s gen, 66.1s)
+u 85 reward 0.808 acc 0.781 fin 1.00 useful 0.38 gn 0.54 clip 0.00 (17.7s gen, 66.0s)
+u 86 reward 0.865 acc 0.828 fin 1.00 useful 0.38 gn 0.78 clip 0.00 (17.7s gen, 66.4s)
+u 87 reward 0.751 acc 0.656 fin 1.00 useful 0.38 gn 0.53 clip 0.00 (19.3s gen, 69.3s)
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/commands/ex │
+│ ecution.py:336 in exec_command                                               │
+│                                                                              │
+│   333 │   │   │   )                                                          │
+│   334 │   │   │   state.store.add(s)                                         │
+│   335 │   │   │                                                              │
+│ ❱ 336 │   │   │   outputs = runtime.execute_code(                            │
+│   337 │   │   │   │   code,                                                  │
+│   338 │   │   │   │   output_hook=_make_script_output_hook(output_image),    │
+│   339 │   │   │   │   timeout=timeout,                                       │
+│                                                                              │
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/runtime.py: │
+│ 259 in execute_code                                                          │
+│                                                                              │
+│   256 │   │   │   │   │   │   if idx < len(outputs):                         │
+│   257 │   │   │   │   │   │   │   output_hook(outputs[idx])                  │
+│   258 │   │   │                                                              │
+│ ❱ 259 │   │   │   reply = self._execute_streaming(code, wrapped_output_hook, │
+│       timeout)                                                               │
+│   260 │   │   │   reply_content = reply["content"] if reply else {"status":  │
+│       "error"}                                                               │
+│   261 │   │                                                                  │
+│   262 │   │   # If there's an error status but no error in outputs,          │
+│       synthesize one                                                         │
+│                                                                              │
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/runtime.py: │
+│ 329 in _execute_streaming                                                    │
+│                                                                              │
+│   326 │   │   │   │   │   return msg                                         │
+│   327 │   │                                                                  │
+│   328 │   │   while True:                                                    │
+│ ❱ 329 │   │   │   msg = next_message(client.get_iopub_msg, "output")         │
+│   330 │   │   │   output_hook(msg)                                           │
+│   331 │   │   │   if (                                                       │
+│   332 │   │   │   │   msg["header"]["msg_type"] == "status"                  │
+│                                                                              │
+│ /Users/nikitharajendran/Desktop/NYU/NLP/NLP_Project/GRPO-Credit-assignment/. │
+│ uv-tools/google-colab-cli/lib/python3.12/site-packages/colab_cli/runtime.py: │
+│ 305 in next_message                                                          │
+│                                                                              │
+│   302 │   │   │   deadline = (time.monotonic() + timeout) if timeout is not  │
+│       None else None                                                         │
+│   303 │   │   │   while True:                                                │
+│   304 │   │   │   │   if not client.connection_ready.is_set():               │
+│ ❱ 305 │   │   │   │   │   raise RuntimeError("Connection was lost.")         │
+│   306 │   │   │   │   wait = _WAIT_SLICE_SEC                                 │
+│   307 │   │   │   │   if deadline is not None:                               │
+│   308 │   │   │   │   │   left = deadline - time.monotonic()                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RuntimeError: Connection was lost.
+
+---
+exit_code: 1
+elapsed_ms: 14279602
+ended_at: 2026-12-11T11:33:09.850Z
+---
