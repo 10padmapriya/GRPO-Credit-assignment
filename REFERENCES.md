@@ -11,7 +11,7 @@
 - [Reward Granularity in Reinforcement Learning with Verifiable Rewards](https://arxiv.org/abs/2607.02869) (2026). Reward information and assignment granularity must be treated as separate experimental variables.
 - Cobbe et al. (2021), [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168). Original GSM8K source and benchmark reference.
 
-## Approved supplementary sources
+## Supplementary sources
 
 - [GRPO is Secretly a PRM — authors' explainer](https://coli-saar.github.io/grpo_prm)
 - [Qwen2.5-Math process-reward-model blog](https://qwenlm.github.io/blog/qwen2.5-math-prm/)
