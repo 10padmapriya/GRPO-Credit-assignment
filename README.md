@@ -1,99 +1,96 @@
-# Improving credit assignment in long-horizon GRPO reasoning
+# Improving Credit Assignment in Long-Horizon GRPO Reasoning
 
-DS-GA 1011 (NYU, Fall 2026) final project. Nikitha Rajendran and Padmapriya Venkatesh.
+DS-GA 1011 Natural Language Processing (NYU, Fall 2026), final project.
+Nikitha Rajendran and Padmapriya Venkatesh.
 
-Outcome-only GRPO commonly gives every token in a sampled answer the same group-relative
-final-answer advantage. On long step-by-step problems, that can reward bad steps inside lucky
-answers and punish good steps inside unsuccessful ones. We check every step and give each step's
-tokens their own credit, then ask:
+Standard GRPO gives every token in a sampled answer the same final-answer advantage. On long
+step-by-step problems, this rewards bad steps inside lucky answers and penalises good steps inside
+failed ones. We verify every intermediate step, give each step's tokens their own credit, and
+compare several credit rules in a controlled setting where the true value after every step is
+known.
 
-- **H1** Does step-level credit learn faster or better than final-answer-only GRPO?
-- **H2** Does it help most on the hard step?
-- **H3** Does it change what the model does after a mistake: carry it on, or get back on track?
+## Key findings
 
-The contribution is a controlled deterministic comparison of credit-assignment rules, not a new
-process-GRPO algorithm. Arithmetic is the mechanistic testbed because it provides exact latent
-states and controlled interventions. GSM8K is used separately for external validity. Each
-confirmatory run also evaluates a frozen 12-step synthetic challenge set to test length
-generalization beyond the eight-step training distribution.
+- **Step-level credit does not reliably beat outcome-only GRPO on the training-length task.** On
+  the frozen 8-step test, all four main conditions score 64.9–67.9%.
+- **Own-state (consistency) credit transfers best to longer problems**, but mainly because its
+  answers finish. On the 12-step challenge, R3-local scores 32.2% against 23.5% for outcome-only R0.
+  Among answers that finish within the token limit, all main conditions score about the same
+  (36.6–38.6%).
+- **Training makes models more consistent, not more self-correcting.** After a planted early
+  mistake, R3-local carries the wrong value forward about half the time and never genuinely
+  corrects it.
+- **Training directly for recovery (R4) does not teach recovery.** It mostly learns false
+  corrections and loses about 20 points of clean test accuracy.
+- **No gain on GSM8K.** Every checkpoint scores 39.5–43.0%, the same as the 41.3% warm-up.
 
-Model: Qwen2.5-0.5B-Instruct, top 8 of 24 layers trained. Training ran on a Colab CUDA GPU
-and on an Apple MPS GPU (see [Hardware](#hardware)).
+## Research questions
 
-## Status (December 14, 2026)
+- **H1:** Does step-level credit learn faster or better than final-answer-only GRPO?
+- **H2:** Does it help most on the hard step?
+- **H3:** Does it change what the model does after a mistake: carry it on, or get back on track?
 
-All planned experiments are finished.
+The contribution is a controlled comparison of credit-assignment rules, not a new algorithm.
+Synthetic arithmetic is the testbed because it provides exact intermediate states and allows
+controlled error injection. GSM8K is used separately as an external check.
 
-| Done | Where |
-|---|---|
-| Warm-up checkpoint (`warmup-self-colab-800`, 800 self-generated correct answers) | `checkpoints/`, Hugging Face |
-| Confirmatory matrix: R0, R2-scalar, R2-local, R3-local × seeds 0–2 (clipped GRPO) | `runs/confirmatory/` |
-| Extensions: R1 × seeds 0–2, R4 recovery training × seeds 0–2 | `runs/confirmatory/r1_*`, `r4_recovery_*` |
-| Frozen 8-step test (n=500) and 12-step challenge (n=200) for every run | `runs/confirmatory/*/eval_predictions.jsonl` |
-| Paired bootstrap CIs, exact McNemar, Holm correction | `results/merged/`, `results/report/` |
-| Planted-error (recovery) test for every checkpoint | `results/recovery_nikitha/`, `recovery_teammate/`, `recovery_extra/` |
-| GSM8K (all 1,319 test questions) for every checkpoint, re-scored with the fixed parser | `results/gsm8k_*/`, `results/merged/gsm8k_all_runs_corrected.json` |
-| Report tables and figures | `results/report/`, `figures/` |
-| Report draft | `REPORT_DRAFT.md` (final LaTeX version is on Overleaf) |
+## Setup
 
-Model weights are not in git. The confirmatory checkpoints and the warm-up are on Hugging Face
-(`nikitha0710/grpo_checkpoints`); `results/hf_checkpoint_upload.json` records their SHA-256 hashes.
+**Model.** Qwen2.5-0.5B-Instruct with the top 8 of 24 layers trained, starting from a shared
+warm-up checkpoint (`warmup-self-colab-800`): a short supervised fine-tune on 800 of the model's
+own fully correct answers.
 
-## Task
+**Task.** Arithmetic chains of 8 steps with operands up to 20 and one hard modulo step at
+step 2 (`n8-mod@early-op20`). The model writes one equation per step and a final `Answer:` line:
 
-Synthetic arithmetic chains where the true value after every step is known. Main setting: 8 steps,
-operands up to 20, one hard `mod` step early (step 2), task `n8-mod@early-op20`. Example prompt
-and correct answer:
+```
+Start with 6.                                    Step 1: 6 * 3 = 18
+Step 1: multiply by 3.                           Step 2: 18 mod 5 = 3
+Step 2: take the remainder when divided by 5.    ...
+...                                              Step 8: 27 - 14 = 13
+Step 8: subtract 14.                             Answer: 13
+```
 
-    Start with 6.
-    Step 1: multiply by 3.
-    Step 2: take the remainder when divided by 5.
-    ...
-    Step 8: subtract 14.
-    ... This problem has 8 steps. After Step 8, write the Answer line.
+**Splits** (frozen, shared across all runs; each run records problem IDs and SHA-256 fingerprints
+in `split_manifest.json`):
 
-    Step 1: 6 * 3 = 18
-    Step 2: 18 mod 5 = 3
-    ...
-    Step 8: 27 - 14 = 13
-    Answer: 13
+| Split | Seed | Problems | Steps |
+|---|---|---:|---:|
+| Development | 424242 | 200 | 8 |
+| Final test | 515151 | 500 | 8 |
+| Length challenge | 626262 | 200 | 12 |
 
-Frozen splits: development seed `424242` (n=200), final test seed `515151` (n=500), 12-step
-challenge seed `626262` (n=200). Each run writes `split_manifest.json` with problem IDs and
-SHA-256 fingerprints.
+**Step checks.** Each step is checked two ways:
 
-## Rewards
-
-Each step is checked two ways:
-
-| Absolute (= true value) | Conditional (= op applied to the model's own previous value) | Label |
+| Absolute (matches the true value) | Own-state (follows from the model's previous value) | Label |
 |---|---|---|
 | pass | pass | correct |
-| fail | fail | new_error |
-| fail | pass | propagated (carried the earlier mistake on correctly) |
+| fail | fail | new error |
+| fail | pass | propagated (correct arithmetic on a wrong value) |
 | pass | fail | recovery |
 
-| Variant | Credit | Seeds run |
-|---|---|---|
-| R0 | final answer only (plain GRPO) | 3 |
-| R1 | steps before the first wrong one | 3 (extension) |
-| R2-scalar | mean absolute-step score mixed with the outcome, broadcast to all tokens | 3 |
-| R2-local | each step that has the true value (absolute), credited to that step's tokens | 3 |
-| R3-local | each step that follows from the model's own previous value (conditional) | 3 |
-| R4 | R2 plus a bonus for returning to the true path, trained on planted-error prefixes | 3 (extension) |
+**Credit conditions.**
 
-For the local variants, a token in step k gets `w * a_outcome + (1 - w) * a_step_k` with
-`w = 0.5`. Both advantages are normalised within the group of answers to the same problem. Tokens
-outside any step line get `w * a_outcome`. Answers that never write an Answer line get zero for
+| Condition | Credit | Seeds |
+|---|---|---:|
+| R0 | Final answer only (standard GRPO) | 3 |
+| R1 | Steps before the first wrong step | 3 |
+| R2-scalar | Mean absolute-step score mixed with the outcome, broadcast to all tokens | 3 |
+| R2-local | Absolute-step score, credited to that step's tokens | 3 |
+| R3-local | Own-state score, credited to that step's tokens | 3 |
+| R4 | R2 plus a bonus for returning to the true path, trained on planted-error prefixes | 3 |
+
+For the local conditions, a token in step *k* receives `0.5 * a_outcome + 0.5 * a_step_k`, with
+both advantages normalised within the group of answers to the same problem. Tokens outside step
+lines receive only `0.5 * a_outcome`. An answer with no readable `Answer:` line scores zero for
 every step.
 
-## Confirmatory results
+## Results
 
-Clipped GRPO, 100 updates, 8 prompts × 8 samples per update, three seeds per condition. Accuracy
-is final-answer exact match in percent (mean ± sample SD over seeds). "Finished" is the share of
-12-step answers that reach an Answer line within the 320-token limit.
-Tables are regenerated by `scripts/report_tables.py` (`results/report/report_tables.md`) and
-`scripts/summarize_extension_runs.py` (`results/merged/r1_r4_extensions.json`).
+All numbers are percentages. Main conditions show mean ± sample SD over three seeds. Clipped GRPO,
+100 updates, 8 prompts × 8 samples per update.
+
+### Synthetic arithmetic
 
 | Condition | 8-step test | 12-step challenge | Challenge finished | Challenge acc. if finished |
 |---|---:|---:|---:|---:|
@@ -105,16 +102,22 @@ Tables are regenerated by `scripts/report_tables.py` (`results/report/report_tab
 | R3-local | 67.9 ± 1.3 | 32.2 ± 0.3 | 87.8 | 36.6 |
 | R4 | 45.3 ± 10.5 | 18.5 ± 4.0 | 77.3 | 24.0 |
 
-**Paired tests (same seed, same problems).** R3-local beats R0 on the 12-step challenge by
-+11.5, +11.5 and +3.0 points; seeds 0 and 1 survive Holm correction (p = 0.0018, 0.0026), seed 2
-does not. On the 8-step test, R3-local beats R0 significantly only on seed 1 (+5.6, McNemar
-p = 0.007). R2-local versus R2-scalar changes sign across seeds on both splits.
+"Finished" means the answer reached an `Answer:` line within the 320-token generation limit.
 
-**Planted-error test, early plants** (`scripts/recovery_test.py`; a wrong value is planted at
-step 1, 4 or 7 and the model continues). Genuine = returns to the true value with a verified
-equation; false = reaches the true value with an invalid equation.
+Paired tests on the same problems within each seed (bootstrap CIs, exact McNemar, Holm-corrected):
 
-| Condition | Carried | Genuine correction | False correction |
+- R3-local beats R0 on the 12-step challenge by +11.5, +11.5 and +3.0 points. Seeds 0 and 1 are
+  significant (Holm p = 0.0018 and 0.0026); seed 2 is not.
+- On the 8-step test, R3-local beats R0 significantly only on seed 1 (+5.6, p = 0.007).
+- R2-local versus R2-scalar changes sign across seeds on both splits.
+
+### Planted errors
+
+A wrong value is planted at step 1, 4 or 7 and the model continues from it. A *genuine*
+correction returns to the true value with a verified equation. A *false* correction reaches the
+true value with an invalid equation. The table shows early plants (step 1).
+
+| Condition | Carried the error | Genuine correction | False correction |
 |---|---:|---:|---:|
 | Warm-up | 39.5 | 1.0 | 5.0 |
 | R0 | 42.5 | 1.5 | 3.7 |
@@ -124,185 +127,213 @@ equation; false = reaches the true value with an invalid equation.
 | R3-local | 50.0 | 0.0 | 3.0 |
 | R4 | 25.5 | 1.2 | 14.8 |
 
-Middle-plant returns are at most 1.5% for every checkpoint and late-plant returns are zero.
+Middle plants are corrected at most 1.5% of the time by any checkpoint, and late plants never.
 
-**GSM8K** (1,319 test questions, greedy, re-scored with the fixed parser). Mean exact match:
-warm-up 41.3, R0 40.6, R1 40.6, R2-scalar 40.7, R2-local 41.2, R3-local 42.3, R4 40.8. No
-checkpoint differs from the warm-up after Holm correction (main conditions all Holm p = 1.00;
-R1 and R4 Holm p ≥ 0.39), and no pairwise
-comparison within a seed reaches 0.05.
+### GSM8K
 
-**What it means**
+Greedy decoding on all 1,319 official test questions. Mean exact match:
 
-- **H1:** step-level credit does not reliably beat outcome-only GRPO on the 8-step test (all main
-  conditions 64.9–67.9%). R3-local's clear gain is on the longer 12-step challenge.
-- That challenge gain is mostly about **finishing**: among answers that finish, all main
-  conditions are about equally accurate (36.6–38.6%). R3-local finishes 86–89% on every seed,
-  while the others vary between 48% and 83%.
-- **H2:** not supported. Hard-step (modulo) accuracy rises by about the same amount under every
-  reward (76.3–78.0% on test), and the share of problems whose first error is at the modulo step
-  is 22.0–23.3% in every condition.
-- **H3:** training makes the model more consistent, not more self-correcting. R3-local, which
-  pays for correct arithmetic on a wrong value, carries early mistakes most (49–51.5%) and never
-  genuinely corrects one. R4 raises the share of traces that land back on the true value, but
-  through false corrections, and it costs 15–20 points of clean test accuracy.
-- Nothing transfers to GSM8K.
+| Warm-up | R0 | R1 | R2-scalar | R2-local | R3-local | R4 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 41.3 | 40.6 | 40.6 | 40.7 | 41.2 | 42.3 | 40.8 |
 
-## Exploratory pilot (legacy optimizer, 1 seed each)
+No checkpoint differs from the warm-up after Holm correction (Holm p = 1.00 for every main
+condition, and at least 0.39 for R1 and R4). No pairwise comparison within a seed reaches 0.05.
 
-These earlier runs used the one-step group-relative REINFORCE objective (`--algorithm legacy`) and
-a development set inspected every 20 updates, so they are not confirmatory. Figures:
-`figures/fig1_accuracy`, `fig2_hard_vs_easy`, `fig3_recovery` (from `scripts/make_figures.py`).
+### Answers to the research questions
 
-| | before GRPO | R0 | R2 | R3 |
-|---|---|---|---|---|
-| Final-answer accuracy | 51.5% | 63.0% | 68.0% | 66.0% |
-| Hard step (mod) correct | 69.0% | 75.5% | 75.0% | 74.0% |
-| Steps with a new mistake | 11.6% | 8.7% | 7.6% | 5.7% |
+- **H1: not supported on the training-length task.** The 8-step results are within a few points
+  of each other. The clear effect is R3-local's gain on the 12-step challenge, and that gain comes
+  mostly from finishing more answers. R3-local finishes 86–89% on every seed, while the others
+  finish 48–83%.
+- **H2: not supported.** Hard-step (modulo) accuracy rises by about the same amount under every
+  condition (76.3–78.0% on the test set). The share of problems whose first error is at the
+  modulo step is 22.0–23.3% in every condition.
+- **H3: training increases consistency, not correction.** R3-local, which rewards correct
+  arithmetic on a wrong value, carries early mistakes the most (49–51.5% per seed) and never
+  genuinely corrects one. R4 raises the share of traces that land on the true value, but through
+  false corrections, and its clean test accuracy falls to 45.3%.
 
-A paired re-evaluation of the pilot checkpoints on 1,000 development problems found no
-significant difference from R0 (McNemar p = 0.12 for R2, 0.93 for R3) and suggested that step
-credit moves first errors onto the modulo step. That shift does not replicate in the confirmatory
-runs.
+### Exploratory pilot
 
-## GSM8K scorer fix
+An earlier pilot used one seed per condition, a legacy one-step objective
+(`--algorithm legacy`), and a development set inspected during training. It is not
+confirmatory. Final development accuracy: warm-up 51.5%, R0 63.0%, R2-local 68.0%,
+R3-local 66.0%. A paired re-evaluation on 1,000 problems found no significant difference from R0
+(McNemar p = 0.12 for R2-local, 0.93 for R3-local). The pilot's suggestion that step credit
+shifts first errors onto the modulo step does not replicate in the confirmatory runs.
+Pilot figures: `figures/fig1_accuracy`, `fig2_hard_vs_easy` and `fig3_recovery` (PNG and PDF).
 
-Qwen usually ends GSM8K answers with `\boxed{n}` instead of an `Answer:` line. The original
-parser read only `Answer:` lines, so 55–70% of answers were counted as unparsed and accuracy
-looked like 12.5–18%. `grpo_credit/benchmarks.py::predicted_answer` now falls back to the last
-`\boxed{}` number (allowing commas, a leading `$`, and a trailing `\text{}` unit; an `Answer:`
-line still wins). The pooled parse rate rose from 34.0% to 87.4% over 18,466 completions.
-No model was re-run: `scripts/rescore_gsm8k.py` and `scripts/consolidate_gsm8k.py` re-score the
-saved completions. The original scores are kept as `*_answer_line_only.*`. Any GSM8K number
-from before commit `a184158` uses the old scorer.
+## Notes
 
-## Hardware
+### GSM8K scorer fix
+
+Qwen usually ends GSM8K answers with `\boxed{n}` rather than an `Answer:` line. The original
+parser read only `Answer:` lines, so most answers were marked unparsed and accuracy appeared to be
+12.5–18%. `grpo_credit/benchmarks.py` now falls back to the last `\boxed{}` number, allowing
+thousands separators, a leading `$` and a trailing `\text{}` unit. An `Answer:` line still takes
+precedence. Over all 18,466 completions, the parse rate rose from 34.0% to 87.4%.
+
+No model was re-run; `scripts/rescore_gsm8k.py` and `scripts/consolidate_gsm8k.py` re-score the
+saved completions, and the original scores are kept as `*_answer_line_only.*`. The corrected
+results are in `results/merged/gsm8k_all_runs_corrected.json` and
+`figures/gsm8k_all_runs_corrected.svg`.
+
+> **Old-scorer files.** `figures/confirmatory_gsm8k.{png,pdf}`,
+> `results/merged/gsm8k_paired.json` and `results/merged/gsm8k_nikitha_holm.json` predate the fix
+> and show the old, too-low accuracies. Do not cite them.
+
+### Hardware
 
 | Runs | Device | Software |
 |---|---|---|
-| R0 seed 0, all R2-scalar and R2-local, R1 seeds 0–2, R4 seeds 1–2 | Colab CUDA | PyTorch 2.14.1, transformers 4.57.3 |
-| R0 seeds 1–2, all R3-local, R4 seed 0 | Apple MPS | PyTorch 2.15.0, transformers 4.57.0 |
+| R0 seed 0; R2-scalar and R2-local seeds 0–2; R1 seeds 0–2; R4 seeds 1–2 | Colab CUDA | PyTorch 2.14.1, transformers 4.57.3 |
+| R0 seeds 1–2; R3-local seeds 0–2; R4 seed 0 | Apple MPS | PyTorch 2.15.0, transformers 4.57.0 |
 
-Configurations, the warm-up checkpoint and data splits are identical, and update-0 development
-accuracy matches exactly (57.0%), but floating-point differences make trajectories diverge.
-R3-local was trained only on MPS, so its comparison with R0 cannot fully separate a platform
-effect from seed variation.
+Configurations, the warm-up checkpoint and the data splits are identical, and development accuracy
+at update 0 matches exactly (57.0%). Floating-point differences still make training trajectories
+diverge. Because R3-local was trained only on MPS, its comparison with R0 cannot fully separate a
+platform effect from seed variation. Each run's `manifest.json` records the exact package versions.
 
-## Code
+## Repository layout
 
 ```
-grpo_credit/
-  tasks.py      problem generator and prompt
-  verifier.py   parser, absolute + conditional step checks, step labels
-  rewards.py    reward variants R0-R4
-  credit.py     group-normalised advantages and per-token credit
-  inject.py     planting a wrong step and scoring the continuation
-  benchmarks.py GSM8K prompt, gold answers, answer extraction (Answer: line, then \boxed{})
-  stats.py      summaries (accuracy by step, label shares, useful-group rate)
-  warmup.py     warm-up problem sets
-  hf.py         Hugging Face sampling helper
+grpo_credit/          library code
+  tasks.py              problem generator and prompts
+  verifier.py           step parser, absolute and own-state checks, step labels
+  rewards.py            reward conditions R0–R4
+  credit.py             group-normalised advantages and per-token credit
+  inject.py             planted-error prefixes and continuation scoring
+  benchmarks.py         GSM8K prompts, gold answers and answer extraction
+  stats.py              accuracy, label shares and useful-group summaries
+  warmup.py, hf.py      warm-up problem sets; Hugging Face sampling helper
 scripts/
-  build_dataset.py          train / test / held-out JSONL splits
-  audit_dataset.py          split overlap and fingerprint audit
-  base_rate.py              sample a model; measure accuracy, finish rate, useful groups
-  sft_warmup.py             format warm-up (supervised, on the model's own correct answers)
-  train_grpo.py             GRPO training loop with per-token credit
-  run_matrix.py             preregistered experiment matrix
-  teammate_train.sh         training queue used for the MPS runs
-  recovery_test.py          planted-error test
-  evaluate_gsm8k.py         GSM8K evaluation on the official test split
-  rescore_gsm8k.py          re-score saved GSM8K completions with the current parser
-  consolidate_gsm8k.py      all-checkpoint GSM8K table, paired tests, Holm, SVG figure
-  analyze_predictions.py    paired bootstrap intervals and exact McNemar tests
-  summarize_seeds.py        aggregate independently trained seeds
-  summarize_extension_runs.py  R1 and R4 summary
-  report_tables.py          report tables from saved predictions (no model needed)
-  report_figures.py         report figures (accuracy, finishing, planted errors)
-  make_figures.py           pilot and confirmatory figures
-tests/               unit tests (pytest)
-results/             evaluation summaries, paired statistics, report tables
-runs/                config, logs, manifests and predictions for each training run
-figures/             report figures (PNG, PDF, SVG)
+  build_dataset.py, audit_dataset.py      build splits; audit overlap and fingerprints
+  base_rate.py                            sampling diagnostics before training
+  sft_warmup.py                           supervised warm-up
+  train_grpo.py                           GRPO training loop with per-token credit
+  run_matrix.py, teammate_train.sh        experiment matrix and training queue
+  recovery_test.py                        planted-error evaluation
+  evaluate_gsm8k.py                       GSM8K evaluation
+  rescore_gsm8k.py, consolidate_gsm8k.py  GSM8K re-scoring and all-checkpoint analysis
+  analyze_predictions.py                  paired bootstrap CIs and exact McNemar tests
+  summarize_seeds.py                      across-seed summaries
+  summarize_extension_runs.py             R1 and R4 summary
+  report_tables.py, report_figures.py     report tables and figures from saved predictions
+  make_figures.py                         pilot and confirmatory figures
+tests/                unit tests (pytest)
+runs/confirmatory/    per-run config, logs, manifests and test/challenge predictions
+results/              evaluation outputs (recovery_*, gsm8k_*, merged/, report/)
+figures/              figures (PNG, PDF, SVG)
+REFERENCES.md         related work and claim boundaries
 ```
 
-Model weights (`checkpoints/`, `runs/*/model/`) are not committed.
+Where to find each result:
 
-## Reproduce
+| Result | Location |
+|---|---|
+| Main and paired tables | `results/report/report_tables.md` |
+| R1 and R4 summary | `results/merged/r1_r4_extensions.json` |
+| Planted-error results | `results/recovery_nikitha/`, `results/recovery_teammate/`, `results/recovery_extra/` |
+| GSM8K results (corrected) | `results/merged/gsm8k_all_runs_corrected.json` |
+| Report figures | `results/report/fig_*.{png,pdf}`, `figures/confirmatory_*.{png,pdf}` |
+
+### Model checkpoints
+
+Model weights are not stored in git. All 19 checkpoints (warm-up, plus R0, R1, R2-scalar,
+R2-local, R3-local and R4 for seeds 0–2) are on Hugging Face at
+[`nikitha0710/grpo_checkpoints`](https://huggingface.co/nikitha0710/grpo_checkpoints), one folder
+per run (for example `r3_local_seed0/`). SHA-256 hashes are recorded in
+`results/hf_checkpoint_upload.json`.
 
 ```bash
-python3.10 -m venv .venv
-source .venv/bin/activate
+# Downloads to checkpoints/hf/r3_local_seed0/, which can be passed to any --models argument.
+hf download nikitha0710/grpo_checkpoints --include "r3_local_seed0/*" --local-dir checkpoints/hf
+```
+
+## Reproducing
+
+```bash
+python3.10 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-repro.txt
 pip install -e .
 python -m pytest -q
+```
 
-# 1. Format warm-up (or download warmup-self-colab-800 from Hugging Face).
-python scripts/sft_warmup.py --source self --epochs 3 --out checkpoints/warmup-self
+Tables and figures can be regenerated from the saved predictions without a model or GPU:
 
-# 2. Inspect, then execute the three-seed confirmatory matrix.
+```bash
+python scripts/report_tables.py
+python scripts/report_figures.py
+```
+
+To retrain and re-evaluate:
+
+```bash
+# 1. Warm-up. Alternatively, download warmup-self-colab-800 from Hugging Face into checkpoints/.
+python scripts/sft_warmup.py --source self --epochs 3 --out checkpoints/warmup-self-colab-800
+
+# 2. Inspect the three-seed matrix, then run it (add --include-recovery for R4).
 python scripts/run_matrix.py
 python scripts/run_matrix.py --execute
 
-# Optional R4 recovery-training condition: train on planted-error prefixes.
-python scripts/run_matrix.py --include-recovery --execute
+# 3. Planted-error evaluation on the frozen test split.
+python scripts/recovery_test.py --dataset-seed 515151 --n 200 \
+  --models base=checkpoints/warmup-self-colab-800 \
+           R0=runs/confirmatory/r0_seed0/model \
+           R3=runs/confirmatory/r3_local_seed0/model \
+  --out results/recovery_example
 
-# 3. Planted-error test on the frozen final split.
-python scripts/recovery_test.py --models base=checkpoints/warmup-self-colab-800 \
-  R0=runs/confirmatory/r0_seed0/model \
-  R3=runs/confirmatory/r3_local_seed0/model \
-  --dataset-seed 515151 --n 200 --out results/recovery_confirmatory
+# 4. GSM8K on all 1,319 test questions.
+python scripts/evaluate_gsm8k.py \
+  --models R0=runs/confirmatory/r0_seed0/model R3=runs/confirmatory/r3_local_seed0/model \
+  --out results/gsm8k_example
 
-# 4. GSM8K on all 1,319 official test examples.
-python scripts/evaluate_gsm8k.py --models \
-  R0=runs/confirmatory/r0_seed0/model \
-  R3=runs/confirmatory/r3_local_seed0/model --out results/gsm8k_seed0
-
-# 5. Analysis from saved predictions only (no model or GPU needed).
-python scripts/report_tables.py
-python scripts/report_figures.py
-python scripts/rescore_gsm8k.py results/gsm8k_seed0
-python scripts/analyze_predictions.py --predictions \
-  R0=runs/confirmatory/r0_seed0/eval_predictions.jsonl \
-  R3=runs/confirmatory/r3_local_seed0/eval_predictions.jsonl \
-  --split test --out results/paired_seed0.json
+# 5. Paired tests within one seed.
+python scripts/analyze_predictions.py --split test --out results/paired_example.json \
+  --predictions R0=runs/confirmatory/r0_seed0/eval_predictions.jsonl \
+                R3=runs/confirmatory/r3_local_seed0/eval_predictions.jsonl
 ```
 
-## Training details
+## Implementation details
 
-- Custom loop, not TRL: step credit needs a different advantage on each step's tokens.
-- Each update: 8 problems × 8 sampled answers, at temperature 1.0 with no top-k, top-p or
-  repetition penalty, so the policy is the model's own distribution. This roughly doubled the share
-  of groups with a learning signal compared with the model's default sampling settings
-  (`results/sampling_*`).
-- The optimizer stores rollout-policy log probabilities, performs two policy epochs with the
-  clipped GRPO surrogate (`epsilon=0.2`), averages tokens within each completion, and uses the
-  DeepSeekMath positive KL estimator against the frozen fp32 warm-up reference (`beta=0.04`).
-- `--algorithm legacy` retains the historical one-step objective solely for reproducing the pilot.
-- `--credit-assignment scalar` broadcasts the configured scalar reward; `local` assigns each
-  step-position advantage only to that step's tokens.
-- `--reward R4 --injection-fraction 1` is the recovery-training condition. Its bonus is
-  state-based and does not require a valid equation, which is why it learns false corrections.
-- fp32, top 8 of 24 layers trained, embeddings frozen, gradient checkpointing, gradient clipping
-  at 1.0, AdamW learning rate 3e-6, 320-token generation limit.
-- Warm-up: a short supervised fine-tune on the base model's own correct answers, rewritten as
-  `Step k: a op b = result` lines. Telling the model the number of steps raised the share of
-  finished answers to 94-100% (`results/stopfix_*`).
+**Training.**
+- A custom training loop instead of TRL, because step credit needs a different advantage on each
+  step's tokens.
+- Each update samples 8 answers for each of 8 problems at temperature 1.0, with no top-k, top-p
+  or repetition penalty, so samples come from the model's own distribution. This roughly doubled
+  the share of groups with a learning signal (`results/sampling_*`).
+- Clipped GRPO surrogate (ε = 0.2) with two policy epochs per batch. Tokens are averaged within
+  each completion.
+- A KL penalty (β = 0.04, DeepSeekMath estimator) against the frozen fp32 warm-up.
+- fp32 with the top 8 layers trained and embeddings frozen, gradient checkpointing, gradient
+  clipping at 1.0, AdamW with learning rate 3e-6, and a 320-token generation limit.
 
-## Parsing
+**Options.**
+- `--credit-assignment scalar` broadcasts one reward to all tokens; `local` assigns each step's
+  advantage to that step's tokens only.
+- `--reward R4 --injection-fraction 1` trains on planted-error prefixes. The R4 bonus checks only
+  the state, not the equation, which is why R4 learns false corrections.
+- `--algorithm legacy` reproduces the pilot's one-step objective.
 
-The parser reads `Step k: ...` lines and the last `Answer: ...` line. By default it takes the last
-integer on a step line, so `Step 2: 21 + 12 = 33` reads as 33. If a step number appears twice, the
-first line wins. Step lines numbered above the problem's step count are counted as extra steps.
-`Parsed.spans` gives each step's character span, which the per-token credit uses.
-The verifier also parses the complete `lhs operator operand = result` equation and reports
-equation-level accuracy separately from final-number accuracy. Recovery evaluation separates
-equation-verified genuine correction, parsed-but-invalid false correction, unverified bare-value
-correction, and lucky rejoining.
+**Warm-up.** The base model's own correct answers are rewritten as `Step k: a op b = result`
+lines. Stating the number of steps in the prompt raised the finished rate to 94–100%
+(`results/stopfix_*`).
+
+**Parsing.** The parser reads `Step k:` lines and the last `Answer:` line. It takes the last
+integer on a step line, so `Step 2: 21 + 12 = 33` reads as 33. If a step number appears twice,
+the first occurrence is used. `Parsed.spans` gives each step's character span, which per-token
+credit uses. The verifier also checks the full `a op b = result` equation, which is how the
+planted-error evaluation separates genuine corrections from false ones.
 
 ## Limitations
 
-One 8-step task with the modulo fixed at step 2; the challenge only tests 12-step transfer within
-the same generator. Three seeds per condition. The 320-token limit means challenge accuracy
-partly measures length control. Runs are split across two hardware platforms. GSM8K provides only
-outcome labels. Generated traces are behavioural evidence, not a faithful account of the model's
-internal computation.
+- **One task.** All training uses one 8-step task with the modulo at step 2. The challenge tests
+  12-step transfer only within the same generator.
+- **Seeds and hardware.** There are three seeds per condition, and the runs are split across two
+  hardware platforms.
+- **Length control.** The 320-token limit means challenge accuracy partly measures whether the
+  model finishes.
+- **GSM8K** provides only final-answer labels.
+- **Traces.** Generated traces are evidence about behaviour, not a faithful account of the model's
+  internal computation.
