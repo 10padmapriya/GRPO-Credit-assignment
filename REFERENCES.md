@@ -1,7 +1,4 @@
-# References and claim boundaries
-
-Primary sources should support scientific claims. Blogs below are supplementary
-explanations or hypothesis sources, not substitutes for the papers.
+# References
 
 ## Primary papers
 
