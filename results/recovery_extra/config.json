@@ -1,0 +1,28 @@
+{
+ "models": [
+  "R4_seed1=/content/GRPO-Credit-assignment/runs/confirmatory/r4_recovery_seed1/model",
+  "R4_seed2=/content/GRPO-Credit-assignment/runs/confirmatory/r4_recovery_seed2/model",
+  "R1_seed0=/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed0/model",
+  "R1_seed1=/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed1/model",
+  "R1_seed2=/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed2/model"
+ ],
+ "n_steps": 8,
+ "hard_op": "mod",
+ "hard_pos": "early",
+ "max_operand": 20,
+ "n": 200,
+ "points": [
+  "early",
+  "middle",
+  "late"
+ ],
+ "batch": 32,
+ "max_new_tokens": 320,
+ "seed": 0,
+ "dataset_seed": 515151,
+ "dev_seed": 424242,
+ "dev_n": 200,
+ "device": "cuda",
+ "out": "/content/GRPO-Credit-assignment/results/recovery_extra",
+ "task": "n8-mod@early-op20"
+}

@@ -1,0 +1,156 @@
+{
+  "models": {
+    "R4_seed1": {
+      "n": 1319,
+      "accuracy": 0.14329037149355572,
+      "ci_low": 0.1243366186504928,
+      "ci_high": 0.16224412433661864,
+      "parse_rate": 0.35329795299469297,
+      "seconds": 758.2
+    },
+    "R4_seed2": {
+      "n": 1319,
+      "accuracy": 0.16679302501895377,
+      "ci_low": 0.1470811220621683,
+      "ci_high": 0.1865049279757392,
+      "parse_rate": 0.37149355572403336,
+      "seconds": 760.3
+    },
+    "R1_seed0": {
+      "n": 1319,
+      "accuracy": 0.13115996967399546,
+      "ci_low": 0.11370356330553466,
+      "ci_high": 0.14935557240333586,
+      "parse_rate": 0.2964366944655042,
+      "seconds": 795.5
+    },
+    "R1_seed1": {
+      "n": 1319,
+      "accuracy": 0.16148597422289612,
+      "ci_low": 0.14251326762699032,
+      "ci_high": 0.1819560272934041,
+      "parse_rate": 0.40561031084154664,
+      "seconds": 779.0
+    },
+    "R1_seed2": {
+      "n": 1319,
+      "accuracy": 0.13191811978771797,
+      "ci_low": 0.11448066717210008,
+      "ci_high": 0.15011372251705837,
+      "parse_rate": 0.31311599696739956,
+      "seconds": 766.8
+    }
+  },
+  "comparisons": {
+    "R4_seed1_minus_R4_seed2": {
+      "accuracy_difference": -0.02350265352539803,
+      "ci_low": -0.04245640636846096,
+      "ci_high": -0.00530705079605762,
+      "mcnemar": {
+        "left_only_correct": 62,
+        "right_only_correct": 93,
+        "discordant": 155,
+        "p_value": 0.0156936187237202
+      }
+    },
+    "R4_seed1_minus_R1_seed0": {
+      "accuracy_difference": 0.012130401819560273,
+      "ci_low": -0.00530705079605762,
+      "ci_high": 0.029567854435178165,
+      "mcnemar": {
+        "left_only_correct": 79,
+        "right_only_correct": 63,
+        "discordant": 142,
+        "p_value": 0.20795842151862826
+      }
+    },
+    "R4_seed1_minus_R1_seed1": {
+      "accuracy_difference": -0.01819560272934041,
+      "ci_low": -0.037149355572403335,
+      "ci_high": 0.000758150113722517,
+      "mcnemar": {
+        "left_only_correct": 71,
+        "right_only_correct": 95,
+        "discordant": 166,
+        "p_value": 0.0739190926121619
+      }
+    },
+    "R4_seed1_minus_R1_seed2": {
+      "accuracy_difference": 0.011372251705837756,
+      "ci_low": -0.006065200909780136,
+      "ci_high": 0.02880970432145565,
+      "mcnemar": {
+        "left_only_correct": 74,
+        "right_only_correct": 59,
+        "discordant": 133,
+        "p_value": 0.22462992985836266
+      }
+    },
+    "R4_seed2_minus_R1_seed0": {
+      "accuracy_difference": 0.0356330553449583,
+      "ci_low": 0.01819560272934041,
+      "ci_high": 0.05307050796057619,
+      "mcnemar": {
+        "left_only_correct": 92,
+        "right_only_correct": 45,
+        "discordant": 137,
+        "p_value": 7.306832561012002e-05
+      }
+    },
+    "R4_seed2_minus_R1_seed1": {
+      "accuracy_difference": 0.00530705079605762,
+      "ci_low": -0.014404852160727824,
+      "ci_high": 0.02577710386656558,
+      "mcnemar": {
+        "left_only_correct": 97,
+        "right_only_correct": 90,
+        "discordant": 187,
+        "p_value": 0.6609484635151923
+      }
+    },
+    "R4_seed2_minus_R1_seed2": {
+      "accuracy_difference": 0.034874905231235785,
+      "ci_low": 0.018953752843062926,
+      "ci_high": 0.05079605761940864,
+      "mcnemar": {
+        "left_only_correct": 82,
+        "right_only_correct": 36,
+        "discordant": 118,
+        "p_value": 2.7583788780912006e-05
+      }
+    },
+    "R1_seed0_minus_R1_seed1": {
+      "accuracy_difference": -0.030326004548900682,
+      "ci_low": -0.047763457164518575,
+      "ci_high": -0.01288855193328279,
+      "mcnemar": {
+        "left_only_correct": 48,
+        "right_only_correct": 88,
+        "discordant": 136,
+        "p_value": 0.0007634094904781051
+      }
+    },
+    "R1_seed0_minus_R1_seed2": {
+      "accuracy_difference": -0.000758150113722517,
+      "ci_low": -0.01592115238817286,
+      "ci_high": 0.014404852160727824,
+      "mcnemar": {
+        "left_only_correct": 50,
+        "right_only_correct": 51,
+        "discordant": 101,
+        "p_value": 1.0
+      }
+    },
+    "R1_seed1_minus_R1_seed2": {
+      "accuracy_difference": 0.029567854435178165,
+      "ci_low": 0.012130401819560273,
+      "ci_high": 0.047763457164518575,
+      "mcnemar": {
+        "left_only_correct": 94,
+        "right_only_correct": 55,
+        "discordant": 149,
+        "p_value": 0.0017565589462647283
+      }
+    }
+  }
+}

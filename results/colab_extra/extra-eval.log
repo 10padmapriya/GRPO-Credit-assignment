@@ -1,0 +1,68 @@
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r4_recovery_seed1/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797284255.852402   45433 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797284255.927144   45433 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797284259.074185   45433 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797284259.074813   45433 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+[R4_seed1 early  k=1] recovered 0.320 (fixed 0.260) carried 0.175 other 0.505 answer 0.265 finished 1.000
+[R4_seed1 middle k=4] recovered 0.010 (fixed 0.010) carried 0.760 other 0.230 answer 0.010 finished 1.000
+[R4_seed1 late   k=7] recovered 0.015 (fixed 0.015) carried 0.930 other 0.055 answer 0.015 finished 1.000
+R4_seed1 done in 1.3 min
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r4_recovery_seed2/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+[R4_seed2 early  k=1] recovered 0.165 (fixed 0.075) carried 0.340 other 0.495 answer 0.130 finished 1.000
+[R4_seed2 middle k=4] recovered 0.000 (fixed 0.000) carried 0.795 other 0.205 answer 0.000 finished 1.000
+[R4_seed2 late   k=7] recovered 0.000 (fixed 0.000) carried 0.940 other 0.060 answer 0.000 finished 1.000
+R4_seed2 done in 1.1 min
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed0/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+[R1_seed0 early  k=1] recovered 0.150 (fixed 0.065) carried 0.390 other 0.460 answer 0.100 finished 1.000
+[R1_seed0 middle k=4] recovered 0.005 (fixed 0.005) carried 0.805 other 0.190 answer 0.005 finished 1.000
+[R1_seed0 late   k=7] recovered 0.000 (fixed 0.000) carried 0.955 other 0.045 answer 0.000 finished 1.000
+R1_seed0 done in 1.1 min
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed1/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+[R1_seed1 early  k=1] recovered 0.130 (fixed 0.040) carried 0.375 other 0.495 answer 0.110 finished 1.000
+[R1_seed1 middle k=4] recovered 0.010 (fixed 0.010) carried 0.790 other 0.200 answer 0.010 finished 1.000
+[R1_seed1 late   k=7] recovered 0.000 (fixed 0.000) carried 0.935 other 0.065 answer 0.000 finished 1.000
+R1_seed1 done in 1.1 min
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed2/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+[R1_seed2 early  k=1] recovered 0.150 (fixed 0.055) carried 0.455 other 0.395 answer 0.125 finished 1.000
+[R1_seed2 middle k=4] recovered 0.005 (fixed 0.005) carried 0.830 other 0.165 answer 0.005 finished 1.000
+[R1_seed2 late   k=7] recovered 0.000 (fixed 0.000) carried 0.955 other 0.045 answer 0.000 finished 1.000
+R1_seed2 done in 1.1 min
+
+model   point   recovered  fixed  lucky  carried  other  answer
+R4_seed1 early       0.320  0.260  0.060    0.175  0.505   0.265
+R4_seed1 middle      0.010  0.010  0.000    0.760  0.230   0.010
+R4_seed1 late        0.015  0.015  0.000    0.930  0.055   0.015
+R4_seed2 early       0.165  0.075  0.090    0.340  0.495   0.130
+R4_seed2 middle      0.000  0.000  0.000    0.795  0.205   0.000
+R4_seed2 late        0.000  0.000  0.000    0.940  0.060   0.000
+R1_seed0 early       0.150  0.065  0.085    0.390  0.460   0.100
+R1_seed0 middle      0.005  0.005  0.000    0.805  0.190   0.005
+R1_seed0 late        0.000  0.000  0.000    0.955  0.045   0.000
+R1_seed1 early       0.130  0.040  0.090    0.375  0.495   0.110
+R1_seed1 middle      0.010  0.010  0.000    0.790  0.200   0.010
+R1_seed1 late        0.000  0.000  0.000    0.935  0.065   0.000
+R1_seed2 early       0.150  0.055  0.095    0.455  0.395   0.125
+R1_seed2 middle      0.005  0.005  0.000    0.830  0.165   0.005
+R1_seed2 late        0.000  0.000  0.000    0.955  0.045   0.000
+Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 123010.40 examples/s]
+Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 275183.40 examples/s]
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r4_recovery_seed1/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797284613.658597   46945 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797284613.739506   46945 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797284616.920722   46945 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797284616.921439   46945 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+R4_seed1: accuracy 0.143 [0.124, 0.162]
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r4_recovery_seed2/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+R4_seed2: accuracy 0.167 [0.147, 0.187]
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed0/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+R1_seed0: accuracy 0.131 [0.114, 0.149]
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed1/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+R1_seed1: accuracy 0.161 [0.143, 0.182]
+The tokenizer you are loading from '/content/GRPO-Credit-assignment/runs/confirmatory/r1_seed2/model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+R1_seed2: accuracy 0.132 [0.114, 0.150]

@@ -1,0 +1,252 @@
+{
+  "R1": {
+    "seeds": [
+      {
+        "seed": 0,
+        "device": "cuda",
+        "injection_fraction": 0.0,
+        "test": {
+          "accuracy": 0.61,
+          "finished": 0.998
+        },
+        "challenge": {
+          "accuracy": 0.21,
+          "finished": 0.745
+        },
+        "recovery": {
+          "early": {
+            "genuine_correction": 0.005,
+            "false_correction": 0.06,
+            "carried": 0.39,
+            "answer_correct": 0.1
+          },
+          "middle": {
+            "genuine_correction": 0.005,
+            "false_correction": 0.0,
+            "carried": 0.805,
+            "answer_correct": 0.005
+          },
+          "late": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.0,
+            "carried": 0.955,
+            "answer_correct": 0.0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "device": "cuda",
+        "injection_fraction": 0.0,
+        "test": {
+          "accuracy": 0.662,
+          "finished": 0.998
+        },
+        "challenge": {
+          "accuracy": 0.19,
+          "finished": 0.48
+        },
+        "recovery": {
+          "early": {
+            "genuine_correction": 0.015,
+            "false_correction": 0.025,
+            "carried": 0.375,
+            "answer_correct": 0.11
+          },
+          "middle": {
+            "genuine_correction": 0.005,
+            "false_correction": 0.005,
+            "carried": 0.79,
+            "answer_correct": 0.01
+          },
+          "late": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.0,
+            "carried": 0.935,
+            "answer_correct": 0.0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "device": "cuda",
+        "injection_fraction": 0.0,
+        "test": {
+          "accuracy": 0.682,
+          "finished": 1.0
+        },
+        "challenge": {
+          "accuracy": 0.215,
+          "finished": 0.645
+        },
+        "recovery": {
+          "early": {
+            "genuine_correction": 0.015,
+            "false_correction": 0.04,
+            "carried": 0.455,
+            "answer_correct": 0.125
+          },
+          "middle": {
+            "genuine_correction": 0.005,
+            "false_correction": 0.0,
+            "carried": 0.83,
+            "answer_correct": 0.005
+          },
+          "late": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.0,
+            "carried": 0.955,
+            "answer_correct": 0.0
+          }
+        }
+      }
+    ],
+    "test_mean": 0.6513333333333333,
+    "challenge_mean": 0.205,
+    "recovery_means": {
+      "early": {
+        "genuine_correction": 0.011666666666666665,
+        "false_correction": 0.041666666666666664,
+        "carried": 0.4066666666666667,
+        "answer_correct": 0.11166666666666666
+      },
+      "middle": {
+        "genuine_correction": 0.005,
+        "false_correction": 0.0016666666666666668,
+        "carried": 0.8083333333333333,
+        "answer_correct": 0.006666666666666667
+      },
+      "late": {
+        "genuine_correction": 0.0,
+        "false_correction": 0.0,
+        "carried": 0.9483333333333334,
+        "answer_correct": 0.0
+      }
+    }
+  },
+  "R4": {
+    "seeds": [
+      {
+        "seed": 0,
+        "device": "mps",
+        "injection_fraction": 1.0,
+        "test": {
+          "accuracy": 0.476,
+          "finished": 1.0
+        },
+        "challenge": {
+          "accuracy": 0.2,
+          "finished": 0.81
+        },
+        "recovery": {
+          "early": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.145,
+            "carried": 0.25,
+            "answer_correct": 0.18
+          },
+          "middle": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.015,
+            "carried": 0.77,
+            "answer_correct": 0.015
+          },
+          "late": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.0,
+            "carried": 0.915,
+            "answer_correct": 0.0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "device": "cuda",
+        "injection_fraction": 1.0,
+        "test": {
+          "accuracy": 0.338,
+          "finished": 1.0
+        },
+        "challenge": {
+          "accuracy": 0.14,
+          "finished": 0.765
+        },
+        "recovery": {
+          "early": {
+            "genuine_correction": 0.02,
+            "false_correction": 0.24,
+            "carried": 0.175,
+            "answer_correct": 0.265
+          },
+          "middle": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.01,
+            "carried": 0.76,
+            "answer_correct": 0.01
+          },
+          "late": {
+            "genuine_correction": 0.015,
+            "false_correction": 0.0,
+            "carried": 0.93,
+            "answer_correct": 0.015
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "device": "cuda",
+        "injection_fraction": 1.0,
+        "test": {
+          "accuracy": 0.544,
+          "finished": 1.0
+        },
+        "challenge": {
+          "accuracy": 0.215,
+          "finished": 0.745
+        },
+        "recovery": {
+          "early": {
+            "genuine_correction": 0.015,
+            "false_correction": 0.06,
+            "carried": 0.34,
+            "answer_correct": 0.13
+          },
+          "middle": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.0,
+            "carried": 0.795,
+            "answer_correct": 0.0
+          },
+          "late": {
+            "genuine_correction": 0.0,
+            "false_correction": 0.0,
+            "carried": 0.94,
+            "answer_correct": 0.0
+          }
+        }
+      }
+    ],
+    "test_mean": 0.45266666666666666,
+    "challenge_mean": 0.185,
+    "recovery_means": {
+      "early": {
+        "genuine_correction": 0.011666666666666667,
+        "false_correction": 0.14833333333333332,
+        "carried": 0.255,
+        "answer_correct": 0.19166666666666668
+      },
+      "middle": {
+        "genuine_correction": 0.0,
+        "false_correction": 0.008333333333333333,
+        "carried": 0.775,
+        "answer_correct": 0.008333333333333333
+      },
+      "late": {
+        "genuine_correction": 0.005,
+        "false_correction": 0.0,
+        "carried": 0.9283333333333333,
+        "answer_correct": 0.005
+      }
+    }
+  }
+}

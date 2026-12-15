@@ -1,647 +1,297 @@
 {
-  "repo_id": "nikitha0710/grpo-eval-checkpoints",
-  "private": true,
   "login_user": "nikitha0710",
-  "started_at": "2026-12-14T06:31:18.732332+00:00",
-  "upload_status": "finished",
-  "uploaded_folders": [
+  "checked_at": "2026-12-14T18:45:00+00:00",
+  "upload_status": "warmup_copied_and_verified",
+  "uploaded_now": [
+    "warmup-self-colab-800"
+  ],
+  "copied_now": [
+    "warmup-self-colab-800"
+  ],
+  "blocker": null,
+  "visibility_changed": false,
+  "repos": {
+    "nikitha0710/grpo_checkpoints": {
+      "private": false,
+      "gated": false,
+      "role": "common project checkpoint repo",
+      "previous_id": "nikitha0710/grpo-eval-checkpoints",
+      "old_id_is_redirect": true,
+      "sha": "4e5cea7038f295f456a47867b2fdab8efa91450f",
+      "checkpoint_folders": [
+        "r0_seed0",
+        "r0_seed1",
+        "r0_seed2",
+        "r2_scalar_seed0",
+        "r2_local_seed0",
+        "r2_scalar_seed1",
+        "r2_local_seed1",
+        "r2_scalar_seed2",
+        "r2_local_seed2",
+        "r3_local_seed0",
+        "r3_local_seed1",
+        "r3_local_seed2",
+        "r4_recovery_seed0",
+        "warmup-self-colab-800"
+      ]
+    },
+    "nikitha0710/grpo-warmup-self-colab-800": {
+      "private": true,
+      "gated": false,
+      "role": "original warmup starting checkpoint repo",
+      "sha": "fd0e35b304202e5a0d3c1c51038ecf424c1d71d6",
+      "deleted": false,
+      "checkpoint_folders": [
+        "warmup-self-colab-800"
+      ]
+    },
+    "nikitha0710/grpo-eval-checkpoints": {
+      "exists_as_separate_repo": false,
+      "resolves_to": "nikitha0710/grpo_checkpoints",
+      "private": false,
+      "note": "Old name redirects to the renamed repo. It was not recreated."
+    },
+    "nikitha0710/grpo-project-checkpoints": {
+      "exists": false,
+      "note": "Not created."
+    }
+  },
+  "repo_ids": [
+    "nikitha0710/grpo_checkpoints",
+    "nikitha0710/grpo-warmup-self-colab-800"
+  ],
+  "private": false,
+  "already_present_names": [
     "r0_seed0",
     "r2_scalar_seed0",
     "r2_local_seed0",
     "r2_scalar_seed1",
     "r2_local_seed1",
     "r2_scalar_seed2",
-    "r2_local_seed2"
+    "r2_local_seed2",
+    "r0_seed1",
+    "r0_seed2",
+    "r3_local_seed0",
+    "r3_local_seed1",
+    "r3_local_seed2",
+    "r4_recovery_seed0"
   ],
-  "folders": {
-    "r0_seed0": {
-      "local_path": "runs/confirmatory/r0_seed0/model",
-      "path_in_repo": "r0_seed0",
-      "file_count": 7,
-      "total_bytes": 1271798811,
-      "files": [
-        {
-          "name": "chat_template.jinja",
-          "bytes": 2507
-        },
-        {
-          "name": "config.json",
-          "bytes": 1226
-        },
-        {
-          "name": "generation_config.json",
-          "bytes": 242
-        },
-        {
-          "name": "model.safetensors",
-          "bytes": 1260367448
-        },
-        {
-          "name": "special_tokens_map.json",
-          "bytes": 613
-        },
-        {
-          "name": "tokenizer.json",
-          "bytes": 11422063
-        },
-        {
-          "name": "tokenizer_config.json",
-          "bytes": 4712
-        }
-      ],
-      "status": "uploaded",
-      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/c79962174992a82c0749b7b4443d6367ffe2dbc0",
-      "elapsed_seconds": 67.0,
-      "remote_file_count": 7
-    },
-    "r2_scalar_seed0": {
-      "local_path": "runs/confirmatory/r2_scalar_seed0/model",
-      "path_in_repo": "r2_scalar_seed0",
-      "file_count": 10,
-      "total_bytes": 1276248102,
-      "files": [
-        {
-          "name": "added_tokens.json",
-          "bytes": 605
-        },
-        {
-          "name": "chat_template.jinja",
-          "bytes": 2507
-        },
-        {
-          "name": "config.json",
-          "bytes": 1226
-        },
-        {
-          "name": "generation_config.json",
-          "bytes": 242
-        },
-        {
-          "name": "merges.txt",
-          "bytes": 1671853
-        },
-        {
-          "name": "model.safetensors",
-          "bytes": 1260367448
-        },
-        {
-          "name": "special_tokens_map.json",
-          "bytes": 613
-        },
-        {
-          "name": "tokenizer.json",
-          "bytes": 11422063
-        },
-        {
-          "name": "tokenizer_config.json",
-          "bytes": 4712
-        },
-        {
-          "name": "vocab.json",
-          "bytes": 2776833
-        }
-      ],
-      "status": "uploaded",
-      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/1b8b1f1bb4aa8625c58a987734a90ef74b931f1e",
-      "elapsed_seconds": 66.6,
-      "remote_file_count": 10
-    },
-    "r2_local_seed0": {
-      "local_path": "runs/confirmatory/r2_local_seed0/model",
-      "path_in_repo": "r2_local_seed0",
-      "file_count": 10,
-      "total_bytes": 1276248102,
-      "files": [
-        {
-          "name": "added_tokens.json",
-          "bytes": 605
-        },
-        {
-          "name": "chat_template.jinja",
-          "bytes": 2507
-        },
-        {
-          "name": "config.json",
-          "bytes": 1226
-        },
-        {
-          "name": "generation_config.json",
-          "bytes": 242
-        },
-        {
-          "name": "merges.txt",
-          "bytes": 1671853
-        },
-        {
-          "name": "model.safetensors",
-          "bytes": 1260367448
-        },
-        {
-          "name": "special_tokens_map.json",
-          "bytes": 613
-        },
-        {
-          "name": "tokenizer.json",
-          "bytes": 11422063
-        },
-        {
-          "name": "tokenizer_config.json",
-          "bytes": 4712
-        },
-        {
-          "name": "vocab.json",
-          "bytes": 2776833
-        }
-      ],
-      "status": "uploaded",
-      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/10db9dd56bfa94d84c0789c880f8943a9d05208f",
-      "elapsed_seconds": 56.5,
-      "remote_file_count": 10
-    },
-    "r2_scalar_seed1": {
-      "local_path": "runs/confirmatory/r2_scalar_seed1/model",
-      "path_in_repo": "r2_scalar_seed1",
-      "file_count": 10,
-      "total_bytes": 1276248102,
-      "files": [
-        {
-          "name": "added_tokens.json",
-          "bytes": 605
-        },
-        {
-          "name": "chat_template.jinja",
-          "bytes": 2507
-        },
-        {
-          "name": "config.json",
-          "bytes": 1226
-        },
-        {
-          "name": "generation_config.json",
-          "bytes": 242
-        },
-        {
-          "name": "merges.txt",
-          "bytes": 1671853
-        },
-        {
-          "name": "model.safetensors",
-          "bytes": 1260367448
-        },
-        {
-          "name": "special_tokens_map.json",
-          "bytes": 613
-        },
-        {
-          "name": "tokenizer.json",
-          "bytes": 11422063
-        },
-        {
-          "name": "tokenizer_config.json",
-          "bytes": 4712
-        },
-        {
-          "name": "vocab.json",
-          "bytes": 2776833
-        }
-      ],
-      "status": "uploaded",
-      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/b43150aa44d6e3feae0508a02a6b2ddb37bf823e",
-      "elapsed_seconds": 54.9,
-      "remote_file_count": 10
-    },
-    "r2_local_seed1": {
-      "local_path": "runs/confirmatory/r2_local_seed1/model",
-      "path_in_repo": "r2_local_seed1",
-      "file_count": 10,
-      "total_bytes": 1276248102,
-      "files": [
-        {
-          "name": "added_tokens.json",
-          "bytes": 605
-        },
-        {
-          "name": "chat_template.jinja",
-          "bytes": 2507
-        },
-        {
-          "name": "config.json",
-          "bytes": 1226
-        },
-        {
-          "name": "generation_config.json",
-          "bytes": 242
-        },
-        {
-          "name": "merges.txt",
-          "bytes": 1671853
-        },
-        {
-          "name": "model.safetensors",
-          "bytes": 1260367448
-        },
-        {
-          "name": "special_tokens_map.json",
-          "bytes": 613
-        },
-        {
-          "name": "tokenizer.json",
-          "bytes": 11422063
-        },
-        {
-          "name": "tokenizer_config.json",
-          "bytes": 4712
-        },
-        {
-          "name": "vocab.json",
-          "bytes": 2776833
-        }
-      ],
-      "status": "uploaded",
-      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/39f818f60f7003f6c2bd2de72e5ba44bcdc5fc24",
-      "elapsed_seconds": 55.1,
-      "remote_file_count": 10
-    },
-    "r2_scalar_seed2": {
-      "local_path": "runs/confirmatory/r2_scalar_seed2/model",
-      "path_in_repo": "r2_scalar_seed2",
-      "file_count": 10,
-      "total_bytes": 1276248102,
-      "files": [
-        {
-          "name": "added_tokens.json",
-          "bytes": 605
-        },
-        {
-          "name": "chat_template.jinja",
-          "bytes": 2507
-        },
-        {
-          "name": "config.json",
-          "bytes": 1226
-        },
-        {
-          "name": "generation_config.json",
-          "bytes": 242
-        },
-        {
-          "name": "merges.txt",
-          "bytes": 1671853
-        },
-        {
-          "name": "model.safetensors",
-          "bytes": 1260367448
-        },
-        {
-          "name": "special_tokens_map.json",
-          "bytes": 613
-        },
-        {
-          "name": "tokenizer.json",
-          "bytes": 11422063
-        },
-        {
-          "name": "tokenizer_config.json",
-          "bytes": 4712
-        },
-        {
-          "name": "vocab.json",
-          "bytes": 2776833
-        }
-      ],
-      "status": "uploaded",
-      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/ab61757ab0a87c462bc5821a9419f5a611de60a9",
-      "elapsed_seconds": 55.5,
-      "remote_file_count": 10
-    },
-    "r2_local_seed2": {
-      "local_path": "runs/confirmatory/r2_local_seed2/model",
-      "path_in_repo": "r2_local_seed2",
-      "file_count": 10,
-      "total_bytes": 1276248102,
-      "files": [
-        {
-          "name": "added_tokens.json",
-          "bytes": 605
-        },
-        {
-          "name": "chat_template.jinja",
-          "bytes": 2507
-        },
-        {
-          "name": "config.json",
-          "bytes": 1226
-        },
-        {
-          "name": "generation_config.json",
-          "bytes": 242
-        },
-        {
-          "name": "merges.txt",
-          "bytes": 1671853
-        },
-        {
-          "name": "model.safetensors",
-          "bytes": 1260367448
-        },
-        {
-          "name": "special_tokens_map.json",
-          "bytes": 613
-        },
-        {
-          "name": "tokenizer.json",
-          "bytes": 11422063
-        },
-        {
-          "name": "tokenizer_config.json",
-          "bytes": 4712
-        },
-        {
-          "name": "vocab.json",
-          "bytes": 2776833
-        }
-      ],
-      "status": "uploaded",
-      "commit_url": "https://huggingface.co/nikitha0710/grpo-eval-checkpoints/commit/b47bf914ffbbeae9846e0e340ca29487ad69f8d5",
-      "elapsed_seconds": 55.7,
-      "remote_file_count": 10
-    }
+  "uploaded_names": [
+    "warmup-self-colab-800"
+  ],
+  "copy": {
+    "name": "warmup-self-colab-800",
+    "source_repo": "nikitha0710/grpo-warmup-self-colab-800",
+    "dest_repo": "nikitha0710/grpo_checkpoints",
+    "path_in_repo": "warmup-self-colab-800",
+    "method": "hub_download_then_upload",
+    "server_side_cross_repo_copy_supported": false,
+    "note": "huggingface_hub CommitOperationCopy cannot copy across repositories. Files were downloaded from the existing warmup repo and uploaded into grpo_checkpoints. The original local checkpoint was not used as the upload source.",
+    "commit_url": "https://huggingface.co/nikitha0710/grpo_checkpoints/commit/4e5cea7038f295f456a47867b2fdab8efa91450f",
+    "commit_oid": "4e5cea7038f295f456a47867b2fdab8efa91450f",
+    "files_copied": [
+      "added_tokens.json",
+      "chat_template.jinja",
+      "config.json",
+      "generation_config.json",
+      "merges.txt",
+      "model.safetensors",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "vocab.json",
+      "warmup_meta.json"
+    ]
   },
-  "blocker": null,
-  "remote_file_count": 68,
-  "remote_files": [
-    {
-      "name": ".gitattributes",
-      "bytes": 1978
-    },
-    {
-      "name": "r0_seed0/chat_template.jinja",
-      "bytes": 2507
-    },
-    {
-      "name": "r0_seed0/config.json",
-      "bytes": 1226
-    },
-    {
-      "name": "r0_seed0/generation_config.json",
-      "bytes": 242
-    },
-    {
-      "name": "r0_seed0/model.safetensors",
-      "bytes": 1260367448
-    },
-    {
-      "name": "r0_seed0/special_tokens_map.json",
-      "bytes": 613
-    },
-    {
-      "name": "r0_seed0/tokenizer.json",
-      "bytes": 11422063
-    },
-    {
-      "name": "r0_seed0/tokenizer_config.json",
-      "bytes": 4712
-    },
-    {
-      "name": "r2_local_seed0/added_tokens.json",
-      "bytes": 605
-    },
-    {
-      "name": "r2_local_seed0/chat_template.jinja",
-      "bytes": 2507
-    },
-    {
-      "name": "r2_local_seed0/config.json",
-      "bytes": 1226
-    },
-    {
-      "name": "r2_local_seed0/generation_config.json",
-      "bytes": 242
-    },
-    {
-      "name": "r2_local_seed0/merges.txt",
-      "bytes": 1671853
-    },
-    {
-      "name": "r2_local_seed0/model.safetensors",
-      "bytes": 1260367448
-    },
-    {
-      "name": "r2_local_seed0/special_tokens_map.json",
-      "bytes": 613
-    },
-    {
-      "name": "r2_local_seed0/tokenizer.json",
-      "bytes": 11422063
-    },
-    {
-      "name": "r2_local_seed0/tokenizer_config.json",
-      "bytes": 4712
-    },
-    {
-      "name": "r2_local_seed0/vocab.json",
-      "bytes": 2776833
-    },
-    {
-      "name": "r2_local_seed1/added_tokens.json",
-      "bytes": 605
-    },
-    {
-      "name": "r2_local_seed1/chat_template.jinja",
-      "bytes": 2507
-    },
-    {
-      "name": "r2_local_seed1/config.json",
-      "bytes": 1226
-    },
-    {
-      "name": "r2_local_seed1/generation_config.json",
-      "bytes": 242
-    },
-    {
-      "name": "r2_local_seed1/merges.txt",
-      "bytes": 1671853
-    },
-    {
-      "name": "r2_local_seed1/model.safetensors",
-      "bytes": 1260367448
-    },
-    {
-      "name": "r2_local_seed1/special_tokens_map.json",
-      "bytes": 613
-    },
-    {
-      "name": "r2_local_seed1/tokenizer.json",
-      "bytes": 11422063
-    },
-    {
-      "name": "r2_local_seed1/tokenizer_config.json",
-      "bytes": 4712
-    },
-    {
-      "name": "r2_local_seed1/vocab.json",
-      "bytes": 2776833
-    },
-    {
-      "name": "r2_local_seed2/added_tokens.json",
-      "bytes": 605
-    },
-    {
-      "name": "r2_local_seed2/chat_template.jinja",
-      "bytes": 2507
-    },
-    {
-      "name": "r2_local_seed2/config.json",
-      "bytes": 1226
-    },
-    {
-      "name": "r2_local_seed2/generation_config.json",
-      "bytes": 242
-    },
-    {
-      "name": "r2_local_seed2/merges.txt",
-      "bytes": 1671853
-    },
-    {
-      "name": "r2_local_seed2/model.safetensors",
-      "bytes": 1260367448
-    },
-    {
-      "name": "r2_local_seed2/special_tokens_map.json",
-      "bytes": 613
-    },
-    {
-      "name": "r2_local_seed2/tokenizer.json",
-      "bytes": 11422063
-    },
-    {
-      "name": "r2_local_seed2/tokenizer_config.json",
-      "bytes": 4712
-    },
-    {
-      "name": "r2_local_seed2/vocab.json",
-      "bytes": 2776833
-    },
-    {
-      "name": "r2_scalar_seed0/added_tokens.json",
-      "bytes": 605
-    },
-    {
-      "name": "r2_scalar_seed0/chat_template.jinja",
-      "bytes": 2507
-    },
-    {
-      "name": "r2_scalar_seed0/config.json",
-      "bytes": 1226
-    },
-    {
-      "name": "r2_scalar_seed0/generation_config.json",
-      "bytes": 242
-    },
-    {
-      "name": "r2_scalar_seed0/merges.txt",
-      "bytes": 1671853
-    },
-    {
-      "name": "r2_scalar_seed0/model.safetensors",
-      "bytes": 1260367448
-    },
-    {
-      "name": "r2_scalar_seed0/special_tokens_map.json",
-      "bytes": 613
-    },
-    {
-      "name": "r2_scalar_seed0/tokenizer.json",
-      "bytes": 11422063
-    },
-    {
-      "name": "r2_scalar_seed0/tokenizer_config.json",
-      "bytes": 4712
-    },
-    {
-      "name": "r2_scalar_seed0/vocab.json",
-      "bytes": 2776833
-    },
-    {
-      "name": "r2_scalar_seed1/added_tokens.json",
-      "bytes": 605
-    },
-    {
-      "name": "r2_scalar_seed1/chat_template.jinja",
-      "bytes": 2507
-    },
-    {
-      "name": "r2_scalar_seed1/config.json",
-      "bytes": 1226
-    },
-    {
-      "name": "r2_scalar_seed1/generation_config.json",
-      "bytes": 242
-    },
-    {
-      "name": "r2_scalar_seed1/merges.txt",
-      "bytes": 1671853
-    },
-    {
-      "name": "r2_scalar_seed1/model.safetensors",
-      "bytes": 1260367448
-    },
-    {
-      "name": "r2_scalar_seed1/special_tokens_map.json",
-      "bytes": 613
-    },
-    {
-      "name": "r2_scalar_seed1/tokenizer.json",
-      "bytes": 11422063
-    },
-    {
-      "name": "r2_scalar_seed1/tokenizer_config.json",
-      "bytes": 4712
-    },
-    {
-      "name": "r2_scalar_seed1/vocab.json",
-      "bytes": 2776833
-    },
-    {
-      "name": "r2_scalar_seed2/added_tokens.json",
-      "bytes": 605
-    },
-    {
-      "name": "r2_scalar_seed2/chat_template.jinja",
-      "bytes": 2507
-    },
-    {
-      "name": "r2_scalar_seed2/config.json",
-      "bytes": 1226
-    },
-    {
-      "name": "r2_scalar_seed2/generation_config.json",
-      "bytes": 242
-    },
-    {
-      "name": "r2_scalar_seed2/merges.txt",
-      "bytes": 1671853
-    },
-    {
-      "name": "r2_scalar_seed2/model.safetensors",
-      "bytes": 1260367448
-    },
-    {
-      "name": "r2_scalar_seed2/special_tokens_map.json",
-      "bytes": 613
-    },
-    {
-      "name": "r2_scalar_seed2/tokenizer.json",
-      "bytes": 11422063
-    },
-    {
-      "name": "r2_scalar_seed2/tokenizer_config.json",
-      "bytes": 4712
-    },
-    {
-      "name": "r2_scalar_seed2/vocab.json",
-      "bytes": 2776833
+  "verification": {
+    "warmup-self-colab-800/model.safetensors_exists": true,
+    "source_bytes": 988097824,
+    "dest_bytes": 988097824,
+    "size_match": true,
+    "source_sha256": "a5b07e577f549c3b87b3e22a73fdaa669f6ba45790d1d03b3c639a1d1898bf1c",
+    "dest_sha256": "a5b07e577f549c3b87b3e22a73fdaa669f6ba45790d1d03b3c639a1d1898bf1c",
+    "hash_match": true,
+    "all_checkpoint_files_match_source": true,
+    "source_repo_still_present": true,
+    "dest_visibility_unchanged": true
+  },
+  "local_present_already_remote": [
+    {
+      "name": "r0_seed0",
+      "local_path": "runs/confirmatory/r0_seed0/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "db21a3c8690a9dfd7c17c63c912070362a6320a07113f11b16650825e1650291",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r2_scalar_seed0",
+      "local_path": "runs/confirmatory/r2_scalar_seed0/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "3f4582f5d3b0a50acc40f665e0ed45e0a18649b387eb9247404ad6838b0b156a",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r2_local_seed0",
+      "local_path": "runs/confirmatory/r2_local_seed0/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "a200288d84d177f8c7a89bfc7a6d7d8a2dcfdea41b6661754e456546b80c8c44",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r2_scalar_seed1",
+      "local_path": "runs/confirmatory/r2_scalar_seed1/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "ccf55b7feeb7c63aeb5514ac8ceb1fae82840098260bb5b182e5a90df2748647",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r2_local_seed1",
+      "local_path": "runs/confirmatory/r2_local_seed1/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "995bfa57e667880e48cd2d50f3404a5a9db761bd1eb569192eb87893d083e8d7",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r2_scalar_seed2",
+      "local_path": "runs/confirmatory/r2_scalar_seed2/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "9b9c9c14c1a53c7dd7aca48df596f5ce0ee3d258d011874f7d6a199812293283",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r2_local_seed2",
+      "local_path": "runs/confirmatory/r2_local_seed2/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "5ff34476b4cc9b1937144b44ca9924179e7da90f781dbabea7cb969796fcd7d4",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "warmup-self-colab-800",
+      "local_path": "checkpoints/warmup-self-colab-800",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "sha256": "a5b07e577f549c3b87b3e22a73fdaa669f6ba45790d1d03b3c639a1d1898bf1c",
+      "bytes": 988097824,
+      "remote_match": true
     }
   ],
-  "finished_at": "2026-12-14T06:38:10.992511+00:00"
+  "local_present_not_uploaded": [
+    {
+      "name": "warmup-self",
+      "local_path": "checkpoints/warmup-self",
+      "bytes": 988097824,
+      "sha256": "593bbd165a86714747dbdf1f008ed3a8b20b08158b4b309800f21f2479ba8258",
+      "reason": "distinct local checkpoint; not in grpo_checkpoints. Previous upload was not in progress, so it was not started in this warmup-merge pass."
+    },
+    {
+      "name": "warmup-self-v2",
+      "local_path": "checkpoints/warmup-self-v2",
+      "bytes": 988097824,
+      "sha256": "1b5b06330ce6aa530f7457a436977f07bf3ffaf0939124ecfe61d06121f2db07",
+      "reason": "distinct local checkpoint; not in grpo_checkpoints. Previous upload was not in progress, so it was not started in this warmup-merge pass."
+    },
+    {
+      "name": "pilot_standard_r0_seed0",
+      "local_path": "runs/pilot_standard/r0_seed0/model",
+      "bytes": 1260367448,
+      "sha256": "56af9e08a1128532da0cc66eaa7c3cbd02bb3ffc7521063315e2f0d5311baea4",
+      "reason": "distinct local pilot checkpoint; not in grpo_checkpoints. Previous upload was not in progress, so it was not started in this warmup-merge pass."
+    },
+    {
+      "name": "smoke_standard_grpo",
+      "local_path": "runs/smoke_standard_grpo/model",
+      "bytes": 1260367448,
+      "sha256": "e103390b411b13d0968e8fa3dfd665e8fd98a5db2e2d5fa4ee64ec810cdb7c54",
+      "reason": "smoke checkpoint; not uploaded"
+    },
+    {
+      "name": "smoke_r2_grpo_batched",
+      "local_path": "runs/smoke_r2_grpo_batched/model",
+      "bytes": 1260367448,
+      "sha256": "165d4e51aa6f7f39c7b9e3ae4347be5b30b17909f999a0b18395da7a11231fbc",
+      "reason": "smoke checkpoint; not uploaded"
+    },
+    {
+      "name": "smoke_r2_grpo_single_prompt",
+      "local_path": "runs/smoke_r2_grpo_single_prompt/model",
+      "bytes": 1260367448,
+      "sha256": "6602673bae99366d1162d70a8f2d940146529ea2e5d5e0563fb069fde4fb9933",
+      "reason": "smoke checkpoint; not uploaded"
+    },
+    {
+      "name": "smoke_r2_grpo_ragged",
+      "local_path": "runs/smoke_r2_grpo_ragged/model",
+      "bytes": 1260367448,
+      "sha256": "48d0e54ce99495731686bcb47a34e63923c32cbca5844e7d18fb7b550f524d8f",
+      "reason": "smoke checkpoint; not uploaded"
+    }
+  ],
+  "locally_missing": [
+    {
+      "name": "r0_seed1",
+      "local_path": "runs/confirmatory/r0_seed1",
+      "reason": "teammate run folder has logs and eval predictions but no local model weights",
+      "already_on_huggingface": true
+    },
+    {
+      "name": "r0_seed2",
+      "local_path": "runs/confirmatory/r0_seed2",
+      "reason": "teammate run folder has logs and eval predictions but no local model weights",
+      "already_on_huggingface": true
+    },
+    {
+      "name": "r3_local_seed0",
+      "local_path": "runs/confirmatory/r3_local_seed0",
+      "reason": "teammate run folder has logs and eval predictions but no local model weights",
+      "already_on_huggingface": true
+    },
+    {
+      "name": "r3_local_seed1",
+      "local_path": "runs/confirmatory/r3_local_seed1",
+      "reason": "teammate run folder has logs and eval predictions but no local model weights",
+      "already_on_huggingface": true
+    },
+    {
+      "name": "r3_local_seed2",
+      "local_path": "runs/confirmatory/r3_local_seed2",
+      "reason": "teammate run folder has logs and eval predictions but no local model weights",
+      "already_on_huggingface": true
+    },
+    {
+      "name": "r4_recovery_seed0",
+      "local_path": "runs/confirmatory/r4_recovery_seed0",
+      "reason": "teammate run folder has logs and eval predictions but no local model weights",
+      "already_on_huggingface": true
+    }
+  ],
+  "locally_missing_names": [
+    "r0_seed1",
+    "r0_seed2",
+    "r3_local_seed0",
+    "r3_local_seed1",
+    "r3_local_seed2",
+    "r4_recovery_seed0"
+  ],
+  "skipped": [
+    {
+      "name": "r0_seed0_and_r2_folders",
+      "reason": "already present; left unchanged"
+    },
+    {
+      "name": "smoke_checkpoints",
+      "reason": "not the only copy of a confirmatory model; not uploaded"
+    },
+    {
+      "name": "warmup_baseline",
+      "local_path": "runs/confirmatory/warmup_baseline",
+      "reason": "eval logs only; no saved model weights"
+    }
+  ],
+  "colab_session_grpo_extra": "left untouched"
 }

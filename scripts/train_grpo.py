@@ -356,7 +356,7 @@ def evaluate(pol: Policy, probs, bs: int):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--reward", default="R0", choices=["R0", "R2", "R3", "R4"])
+    ap.add_argument("--reward", default="R0", choices=["R0", "R1", "R2", "R3", "R4"])
     ap.add_argument("--outcome-weight", type=float, default=0.5)
     ap.add_argument("--recovery-bonus", type=float, default=0.5)
     ap.add_argument("--injection-fraction", type=float, default=0.0,
