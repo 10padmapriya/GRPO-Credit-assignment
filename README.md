@@ -127,7 +127,9 @@ true value with an invalid equation. The table shows early plants (step 1).
 | R3-local | 50.0 | 0.0 | 3.0 |
 | R4 | 25.5 | 1.2 | 14.8 |
 
-Middle plants are corrected at most 1.5% of the time by any checkpoint, and late plants never.
+Middle-plant returns occurred in at most 1.5% of cases for any checkpoint.
+The only late returns were three equation-verified corrections in 200
+cases (1.5%) for exploratory R4 seed 1.
 
 ### GSM8K
 
