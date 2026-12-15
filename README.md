@@ -1,6 +1,6 @@
 # Improving credit assignment in long-horizon GRPO reasoning
 
-DS-GA 1011 (NYU, Fall 2026) final project. Nikitha Rajendran, Padmapriya Venkatesh, Kalyaan Rao.
+DS-GA 1011 (NYU, Fall 2026) final project. Nikitha Rajendran and Padmapriya Venkatesh.
 
 Outcome-only GRPO commonly gives every token in a sampled answer the same group-relative
 final-answer advantage. On long step-by-step problems, that can reward bad steps inside lucky
