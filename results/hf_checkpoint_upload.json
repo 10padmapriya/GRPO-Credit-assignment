@@ -1,9 +1,14 @@
 {
   "login_user": "nikitha0710",
-  "checked_at": "2026-12-14T18:45:00+00:00",
-  "upload_status": "warmup_copied_and_verified",
+  "checked_at": "2026-12-15T01:43:40+00:00",
+  "upload_status": "five_confirmatory_checkpoints_uploaded_and_verified",
   "uploaded_now": [
-    "warmup-self-colab-800"
+    "warmup-self-colab-800",
+    "r1_seed0",
+    "r1_seed1",
+    "r1_seed2",
+    "r4_recovery_seed1",
+    "r4_recovery_seed2"
   ],
   "copied_now": [
     "warmup-self-colab-800"
@@ -17,7 +22,7 @@
       "role": "common project checkpoint repo",
       "previous_id": "nikitha0710/grpo-eval-checkpoints",
       "old_id_is_redirect": true,
-      "sha": "4e5cea7038f295f456a47867b2fdab8efa91450f",
+      "sha": "df9e1b51ae8bac69ca88fd9aac8938a2211a1588",
       "checkpoint_folders": [
         "r0_seed0",
         "r0_seed1",
@@ -32,7 +37,12 @@
         "r3_local_seed1",
         "r3_local_seed2",
         "r4_recovery_seed0",
-        "warmup-self-colab-800"
+        "warmup-self-colab-800",
+        "r1_seed0",
+        "r1_seed1",
+        "r1_seed2",
+        "r4_recovery_seed1",
+        "r4_recovery_seed2"
       ]
     },
     "nikitha0710/grpo-warmup-self-colab-800": {
@@ -77,7 +87,12 @@
     "r4_recovery_seed0"
   ],
   "uploaded_names": [
-    "warmup-self-colab-800"
+    "warmup-self-colab-800",
+    "r1_seed0",
+    "r1_seed1",
+    "r1_seed2",
+    "r4_recovery_seed1",
+    "r4_recovery_seed2"
   ],
   "copy": {
     "name": "warmup-self-colab-800",
@@ -178,6 +193,41 @@
       "repo_id": "nikitha0710/grpo_checkpoints",
       "sha256": "a5b07e577f549c3b87b3e22a73fdaa669f6ba45790d1d03b3c639a1d1898bf1c",
       "bytes": 988097824,
+      "remote_match": true
+    },
+    {
+      "name": "r1_seed0",
+      "local_path": "runs/confirmatory/r1_seed0/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r1_seed1",
+      "local_path": "runs/confirmatory/r1_seed1/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r1_seed2",
+      "local_path": "runs/confirmatory/r1_seed2/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r4_recovery_seed1",
+      "local_path": "runs/confirmatory/r4_recovery_seed1/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "bytes": 1260367448,
+      "remote_match": true
+    },
+    {
+      "name": "r4_recovery_seed2",
+      "local_path": "runs/confirmatory/r4_recovery_seed2/model",
+      "repo_id": "nikitha0710/grpo_checkpoints",
+      "bytes": 1260367448,
       "remote_match": true
     }
   ],
@@ -293,5 +343,57 @@
       "reason": "eval logs only; no saved model weights"
     }
   ],
-  "colab_session_grpo_extra": "left untouched"
+  "colab_session_grpo_extra": "left untouched",
+  "confirmatory_upload": {
+    "repo_id": "nikitha0710/grpo_checkpoints",
+    "repo_type": "model",
+    "sha": "df9e1b51ae8bac69ca88fd9aac8938a2211a1588",
+    "visibility_changed": false,
+    "uploaded_names": [
+      "r1_seed0",
+      "r1_seed1",
+      "r1_seed2",
+      "r4_recovery_seed1",
+      "r4_recovery_seed2"
+    ],
+    "original_folders_still_present": true,
+    "original_folder_count": 14,
+    "verification": {
+      "r1_seed0": {
+        "model.safetensors_bytes": 1260367448,
+        "config.json": true,
+        "tokenizer.json": true,
+        "tokenizer_config.json": true,
+        "chat_template.jinja": true
+      },
+      "r1_seed1": {
+        "model.safetensors_bytes": 1260367448,
+        "config.json": true,
+        "tokenizer.json": true,
+        "tokenizer_config.json": true,
+        "chat_template.jinja": true
+      },
+      "r1_seed2": {
+        "model.safetensors_bytes": 1260367448,
+        "config.json": true,
+        "tokenizer.json": true,
+        "tokenizer_config.json": true,
+        "chat_template.jinja": true
+      },
+      "r4_recovery_seed1": {
+        "model.safetensors_bytes": 1260367448,
+        "config.json": true,
+        "tokenizer.json": true,
+        "tokenizer_config.json": true,
+        "chat_template.jinja": true
+      },
+      "r4_recovery_seed2": {
+        "model.safetensors_bytes": 1260367448,
+        "config.json": true,
+        "tokenizer.json": true,
+        "tokenizer_config.json": true,
+        "chat_template.jinja": true
+      }
+    }
+  }
 }
